@@ -21,7 +21,7 @@
 | `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正（`_template.md` 是模板） | reviewer＋主会话 |
 | `round1/` | 派给三个 reviewer 的任务包（含判据引用与约束），用于复现 review | 主会话 |
 | `gates/` | 前置门（G1–G9）原始日志与退出码 | `run-gates.sh` |
-| `evidence/` | 43 件取证产物副本 ＋ `MANIFEST.sha256` ＋ `ARM-SPEC-POINTERS.md`；**不含任何第三方逐字文本** | 见该目录 README |
+| `evidence/` | 44 个文件＝**41 件取证产物副本** ＋ `README.md`／`ARM-SPEC-POINTERS.md` 两份说明 ＋ `MANIFEST.sha256`；**不含任何第三方逐字文本** | 见该目录 README |
 | `method/` | review 策略文档快照 ＋ 格式自检脚本 | 快照，非正本 |
 | `run-gates.sh` | 门禁复跑脚本（开发机 CI 的参照实现，非最终形态） | 主会话 |
 
@@ -38,8 +38,10 @@
 ## 4. 完整性校验
 
 ```sh
-sha256sum -c evidence/MANIFEST.sha256      # 45 项副本，约 560 KB
+sha256sum -c evidence/MANIFEST.sha256      # 45 项副本全部通过；573,583 B ＝ 560.1 KiB
 ```
+
+口径：45 项 ＝ `evidence/` 43 项（41 件取证产物 ＋ 2 份说明文档）＋ `method/` 2 项；`MANIFEST.sha256` 自身不计入，因此 `evidence/` 磁盘上实为 44 个文件。
 
 校验只证明「副本与分析工作区原件一致」，**不证明原件正确**：产物采集与报告撰写发生在同一会话，独立性限制见 `log.md` §1 的声明。要真正独立复核，需在开发机重跑 `run-gates.sh` 并另起一次 review。
 
@@ -54,3 +56,16 @@ sha256sum -c evidence/MANIFEST.sha256      # 45 项副本，约 560 KB
 ## 6. 已知未闭合项（别在本仓库里找答案）
 
 真板实测类无法在分析工作区闭合：CNTHP PPI 路由、PL011 复位值、SCTLR_EL2 复位值、SMP 故障注入。见 handoff §5。
+
+### 6.1 公开托管（远端可见）前还需处理
+
+内部 clone / 私有远端不受下列各项影响；公网推送前逐项清掉。
+
+| 项 | 实测（2026-11-28 12:05） | 处理方式 |
+| --- | --- | --- |
+| Arm 逐字条文 | 已排除：10 个 DDI 0487 提取件不在工作树也不在历史（`git rev-list --objects --all` 无该 10 个文件名） | 需要原文时按 `evidence/ARM-SPEC-POINTERS.md` 的表号＋页码在本地对自有 PDF 重新提取 |
+| 版权声明原文引用 | `evidence/ARM-SPEC-POINTERS.md` 序言 3 行（约 40 词，作为排除依据的出处） | 公开前建议改为转述；这是本仓库现存的唯一第三方逐字文本 |
+| 绝对路径／用户标识 | 20 个入库文件含 `/home/nikos`，合计 105 处 | `git filter-repo --replace-text`（表达式 `/home/nikos==>~`），或直接向开发机交付 bundle |
+| 本仓库自身许可 | 无 `LICENSE` 文件 | 公开前需声明（评审文档常用 CC-BY-4.0；注意与 Murus 的 Apache-2.0 分开） |
+
+历史清洗记录：提交号 `f2bb88d` → `dbb59b1`（旧号作废），标签 `review-20261128-round1` 指向 `dbb59b1`。完整过程见 `log.md` §3 同日 12:05 行。

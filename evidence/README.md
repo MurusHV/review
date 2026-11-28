@@ -3,7 +3,7 @@
 这些文件原先散在分析工作区的 `.firecrawl/rc/`（不在任何 git 仓库内，会话结束即可能丢失）。本目录是它们的**交付副本**，逐文件的仓库内路径 ← 原始路径映射见 [MANIFEST.sha256](MANIFEST.sha256) 尾部。
 
 ```sh
-# 在仓库根校验（45 项：evidence/ 43 件 ＋ method/ 2 件，副本合计约 560 KB）
+# 在仓库根校验（45 项 ＝ evidence/ 43 项〔41 件产物 ＋ 2 份说明〕 ＋ method/ 2 项；573,583 B ＝ 560.1 KiB；本 MANIFEST 自身不计入）
 sha256sum -c evidence/MANIFEST.sha256
 ```
 

@@ -5,7 +5,7 @@
 #   改为 evidence/ARM-SPEC-POINTERS.md（章节号＋表号＋PDF 页码＋本工作区自述结论）。依据见该文件开头。
 # 注意：本清单只保证「副本与采集工作区原件一致」，不证明原件正确；采集与撰写发生在同一会话，可信度限制见 log.md §1。
 6e526e7e03c29d699cfb54dcdeba0526fb259477e61baffcf8eb6f0d0b7364e0  evidence/ARM-SPEC-POINTERS.md
-fdb4bbc58863a13954355a7a7441425c5c451792e4f1878b202d56dddbbd2d87  evidence/README.md
+d025226b6e36e393eae76aa0e3023971519561991ef6a92f2d995876140b527c  evidence/README.md
 ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
 2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/el1inj.out
