@@ -6,7 +6,7 @@
 ## 1. 三分钟读法
 
 1. 先读 [handoff-20261128-milestone.md](handoff-20261128-milestone.md) —— 交付主体：22 条必修动作（§1.1–1.5 的 18 项 ＋ §1.6 的 4 项门禁动作）、AoU 候选、FMEA 候选。
-2. **若你已按首轮清单改过代码，直接读 [findings/20261128-round2-develop-verification.md](findings/20261128-round2-develop-verification.md)** —— 22 动作逐项核实（已修 15／部分 4／未修 3，合计 22）＋ 5 条新发现（含判据污染 N-1）；结论：首轮 P0 族 H-1 未闭合，因 A2 的改法前提与 Arm 架构手册相反。
+2. **若你已按首轮清单改过代码，直接读 [handoff-20261128-round2.md](handoff-20261128-round2.md)** —— 第二轮施工顺序（6 步，含每步落点与闭合判据）；其判定依据与逐项证据在 [findings/20261128-round2-develop-verification.md](findings/20261128-round2-develop-verification.md)（已修 15／部分 4／未修 3，合计 22）＋ 5 条新发现（含判据污染 N-1）；结论：首轮 P0 族 H-1 未闭合，因 A2 的改法前提与 Arm 架构手册相反。
 3. 需知结论怎么来的、误报在哪、规则如何校准 → [log.md](log.md)（§1 独立性声明、§3 全部裁决与取证更正规、§5 每轮统计）。
 4. 逐条证据与原文摘录 → [findings/](findings/) 四份报告（需求 198 行 / 一致性 113 行 / 回归-并发 152 行，共 102 条结论行；第二轮核实 115 行）。
 5. 复核门禁是否真的跑过 → [gates/20261128-758a311.log](gates/20261128-758a311.log)（首轮）＋ [gates/20261128-1ce91da.log](gates/20261128-1ce91da.log)（第二轮）＋ [evidence/](evidence/)。
@@ -16,7 +16,8 @@
 
 | 路径 | 内容 | 谁写的 |
 | --- | --- | --- |
-| `handoff-20261128-milestone.md` | 交付清单（唯一需要排期的文档） | 主会话 |
+| `handoff-20261128-milestone.md` | 首轮交付清单（22 个动作的来源） | 主会话 |
+| `handoff-20261128-round2.md` | **第二轮施工顺序**：6 步串行（判据→A2→deny→CI→A3→C2）＋不排期项＋每步闭合判据与复验命令 | 主会话 |
 | `log.md` | 轮次日志：门禁可跑性、取证更正、人工裁决、每轮统计 | 主会话 |
 | `rules.md` | 检查规则：§3 判据分类、§4 FP 白名单（现 2 条：R-001／R-002） | 人批＋主会话 |
 | `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正；另含第二轮修复核实报告 `20261128-round2-develop-verification.md`（`_template.md` 是模板） | reviewer＋主会话 |

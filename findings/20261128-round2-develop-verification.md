@@ -75,7 +75,7 @@
 | N-2 | `deny.toml:12 unmaintained = "warn"` 非法取值 → `cargo deny check` 在配置解析阶段即 rc=1，advisories／bans／licenses **均未执行** | P1 | G9a 原始输出：`error[unexpected-value]: expected '["all", "workspace", "transitive", "none"]'` ＋ `failed to deserialize config from .../murus/deny.toml`（见 ../gates/20261128-1ce91da.log 的 G9a 段） | `[advisories]` 段改用官方取值（如 `unmaintained = "workspace"`），或删掉该行用默认；本地必须跑到 rc=0 再宣称 F1 闭合 |
 | N-3 | clippy 在 `-D warnings` 下 **13 条错误**（交叉 6 条、host 另 7 条），而 CI 无 clippy 步骤 | P1 | G7a/G7b rc=101；`ci.yml:24` 装了 clippy 组件、`:31-32` 注释称构建会 deny(warnings)，但全文 `grep -n clippy` 只有这两处，**无执行步骤** | 加 `cargo clippy --release --target aarch64-unknown-none --workspace --lib --bins -- -D warnings` ＋ host 一条（不得用 `--all-targets` 跑交叉目标，见 ../log.md §2.1 的禁令）；lint 本身是 `manual_is_multiple_of`／`doc list item overindented`／`assertions_on_constants` 三类，机械可修 |
 | N-4 | 新增 `crates/hv-core/src/arch/mem.rs`（91 行标量汇编覆写 `memset/memcpy/memmove/memcmp`）**功能正确性已复核通过** | P2（仅记录，不阻塞） | `nm --defined-only target/aarch64-unknown-none/release/murus` 显示四符号均为 `T`（0x40080f88/0fa0/0fbc/0ffc）；`llvm-objdump -d --disassemble=memset` 得纯标量 `strb/subs/b.ne`；全 `.text` 反汇编中 `q/v/d` 寄存器与 `fmov/fcvt` 命中 **0**；G4 fp-audit rc=0 | `memmove` 的前向／后向分支边界（`cmp x0,x1 / b.hi`）与 `memcmp` 返回值（`sub w0,w3,w4`）逐条核对无误；可选改进：补 `.type %function`／`.size` 伪指令以利 backtrace 分类，并在 `NOTES.md` 记录「覆写依赖 rlib 与目标文件的链接优先级」这一非稳定保证 |
-| N-5 | `murus/Cargo.toml` 的 workspace 仍无 `lints` 段，clippy 配置靠 CI 命令行拼装 | P2 | 结合 N-3：本地 `make build` 不含 clippy，开发者只有手动跑才知道有 13 条 | 把 `-D warnings` 与常用 lint 收进 `[workspace.lints.clippy]`，CI 只留 `cargo clippy -- -D warnings` |
+| N-5（2026-11-28 14:48 事实更正，见 log §3 取证更正 9） | clippy 配置靠 CI 命令行拼装，workspace 侧不生效：`murus/Cargo.toml:32` **确有** `[workspace.lints.rust]`（只含 `unexpected_cfgs`），但**无** `[workspace.lints.clippy]`，且 `crates/*/Cargo.toml` 无一处 `lints.workspace = true` ⇒ 该段对任何成员都不生效 | P2 | 结合 N-3：本地 `make build` 不含 clippy，开发者只有手动跑才知道有 13 条 | 把 `-D warnings` 与常用 lint 收进 `[workspace.lints.clippy]`，CI 只留 `cargo clippy -- -D warnings` |
 
 ## 5. 前置门实测（develop @ 1ce91da，2026-11-28 14:17）
 | 门禁 | 结果 | 关键原始行 |
@@ -111,6 +111,6 @@
 | ../log.md §3 | A2／N-1 两条 P0、A3／C2／F1／N-2／N-3 五条 P1、残留 P2 摘要行 | ☑ 已写入（§3 新增 10 行：里程碑 1 ＋ P0 2 ＋ P1 4 ＋ 记录更正 1 ＋ 附带复核 1 ＋ E 族 1） |
 | ../log.md §5 | 第二轮统计行 | ☑ 已写入（P0 2／P1 5／P2 6／FP 0／无法判定 3） |
 | ../evidence/ARM-SPEC-POINTERS.md | 新增 S-11（VTCR_EL2.DS，PDF p9988–9989）、S-12（MAIR_EL2 Purpose，D24.2）；`MANIFEST.sha256` 同步重算 | ☑ 已写入（清单 12 行；MANIFEST 45 项 `sha256sum -c` 全通过；`evidence/README.md` 的「10 处引用」已改「12 处」并重算哈希） |
-| 开发机侧修复清单 | §3.1 的 A2 改法、§3.2 的 A3 残留、§3.3 的 C2、§4 N-2／N-3／N-5；本工作区只描述不执行（`murus/` 全程只读） | ☑ 全部落在本文件 §2／§3／§4，随仓库交付；`murus/` 实测 0 改动（`git status --short` 空） |
+| 开发机侧修复清单 | §3.1 的 A2 改法、§3.2 的 A3 残留、§3.3 的 C2、§4 N-2／N-3／N-5；本工作区只描述不执行（`murus/` 全程只读） | ☑ 全部落在本文件 §2／§3／§4，随仓库交付；`murus/` 实测 0 改动（`git status --short` 空）；**施工顺序、每步闭合判据与不排期项另见 [../handoff-20261128-round2.md](../handoff-20261128-round2.md)**（14:48 新增） |
 | doc/aou-assumptions.md（开发机维护） | AOU-009 是否已随 B4 同步为 `wfi`；新增一条 AoU 候选：「stage-2 RAM 属性依赖 Table D8-96 直接编码，与 `VTCR_EL2.DS`／`MAIR_EL2` 无关」 | ☐ 未写入（该文件由开发机维护，本工作区只登记） |
 | 升级人工（L3 变更） | N-1 属判据文件改动，等于修改 review 真值来源，需人确认由谁落笔 | ☐ 待人工（已在 §3 的 N-1 行标「升级人工」） |
