@@ -1,0 +1,110 @@
+# Murus 首轮 review 取证产物副本清单
+# 采集工作区原件位于 Hypervisor/.firecrawl/rc/ 与 Hypervisor/doc/（本身不在版本控制内）；本仓库内副本见下表。
+# 校验：在仓库根执行  sha256sum -c evidence/MANIFEST.sha256
+# 2026-11-28 11:55 变更：10 个 Arm DDI 0487 逐字提取件已移除（不入本仓库、不入 git 历史），
+#   改为 evidence/ARM-SPEC-POINTERS.md（章节号＋表号＋PDF 页码＋本工作区自述结论）。依据见该文件开头。
+# 注意：本清单只保证「副本与采集工作区原件一致」，不证明原件正确；采集与撰写发生在同一会话，可信度限制见 log.md §1。
+6e526e7e03c29d699cfb54dcdeba0526fb259477e61baffcf8eb6f0d0b7364e0  evidence/ARM-SPEC-POINTERS.md
+fdb4bbc58863a13954355a7a7441425c5c451792e4f1878b202d56dddbbd2d87  evidence/README.md
+ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
+2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/el1inj.out
+93dcf1e2aac51ac644e692b09ff04a56b0d49d90c88d4e81f3728f84d4877ad1  evidence/fix1.py
+34446f164261bd3080b1d18e8f2d16c4ccc7bac05e34cc802adf226d7f985018  evidence/gdb3.out
+c89641e1ad3b30f7969e705116a01b543871177c0c8cc07dd63510ba0162b8c9  evidence/gdbint.qemu.out
+c6e6b002cfc630c9c145602218243915fe35c809437c9c94ff519e2f79ffcc11  evidence/geiger.out
+b8ed68f33b8deea0e80e7fb501a80be981d45dfb1f9137fc40270b19c41ea724  evidence/id2.gdb.out
+0667415dff6c35bf3514df6a92b4072a7d20a76e4c01e9b6a84f3d9e6267ffe6  evidence/id2.s
+5d1dae5b6ea1439bb79a46421805a1da988708f54cc8801cc07646a3d90e9174  evidence/inj_hvc2.gdb
+6f1dd909bea916c1ab869cb56dfd23058b8a42933e7067c668ccc6c3a0b9bfb9  evidence/inj_hvc2.out
+649b8a92f94aa54987ceb88d8dba929048f40d1347e9aadcb8014e68bf2f0109  evidence/lock-before.txt
+5f10ca38830dff96285be2c5ce7092a81967ff51edc0f8b8b9984bc9ca095e52  evidence/murus.dis.txt
+8f1ded1848bf7ca0d1b461be3b51a0284639a5a64c3883c6ed7c17c5ab6a9f7b  evidence/murus.text.asm
+d0ecebce2a5d3b42020b34c920cf5ff7ad491d99038a2e9307533b83aff27ced  evidence/reuse-lint.out
+4c1e52a8fb5afa2c37c25c28ccccdc94775122a478385c6370efca209605187f  evidence/run1.out
+fec7d7d2733ec75dea9bc09d2e8761103bb6fa5acb5747c84317633931fa836d  evidence/run2.out
+d02d249aee3911c7bba181ef2496336b1f63a4553f7e340e4b82d47bde10559c  evidence/run3.out
+1f2240a20e3e8ec4bf58a232f9bc62853248508484780ee0b1878070a2894131  evidence/run4.out
+25a20699e493a368bff89738b25ff55cb12e2bbb46ccba7fc5eb840e564815e4  evidence/run5.out
+a36a6ce973269a14f23ff08f3a6d3359e62f2761b51ceeadb67db0fce846207b  evidence/sh.s
+39001dc10bdbf8a4adb7038e596b9c5f1d6d7db4145f03baf0beb7371e2dbd0b  evidence/sh1.elf
+86f8bf6e4153dd79885c2d77dd411cc572d8bb6c583c98631fea7fa8444eb64b  evidence/sh42.elf
+de054966295c5f279dc419fdc1a474c02e7e73bb190847f123026e41ab83b374  evidence/sp2.out
+54a9b7423cdbbf0c465a127a1a8549d6e72645c0186903e35aab4ad1bc8e5e87  evidence/test-run-int.log
+496b42c360f2ce1849ea959b66528edcbfa61a68fb7ca6a0cc9fa621aa60885f  evidence/test-run.log
+5db13797826296e6a85105752616c2e4d03cc3d1ff1380c898bf3377c26ead90  evidence/y_1.gdb
+88c03c0b1b6c312dd1c2a48cf0d33eb8ce25b983fce7207019035e74eaffae1a  evidence/y_3.gdb
+8d698995103d8b31744b276f38c4a99efddacfbeeb8366a15ac31557d98b1b1c  evidence/geiger-aarch/guest-stub.err
+cc6635eb0141d35bc98cd40fd76aefe1f8e89c8c1324652d0ae255ce362c7664  evidence/geiger-aarch/guest-stub.md
+ec9e00bc0619065fcc01ed0c8905632324eecc988137da1c8040709a9a4d69f4  evidence/geiger-aarch/hv-core.err
+a10f571fe2de53993467c8f7412583a3e5c26e28713525833030eafc5b843107  evidence/geiger-aarch/hv-core.md
+22c92f6262c80c3d7d528585cde6c42b355c05a303ccfb05beccd49e1b9f081e  evidence/geiger-aarch/platform-qemu-virt.err
+77171c7ed0d8367dcb1a2ec6ace5aab97fe2f763e2574a8f9089f5ef1ec6caff  evidence/geiger-aarch/platform-qemu-virt.md
+96c96afa7282265a7704960c2b17da995dd6da52ccf32997226b7626e9e64f5d  evidence/sh-test/t_A.elf
+25e9d3800bc29e9f2ffb6e0302e873b3779130c9173a9c28c604ab3959f51ba8  evidence/sh-test/t_A.rs
+8656686898951cdb186e4b135a8c7b702ed2641bc91574aed6e62fb4543023e6  evidence/sh-test/t_B.elf
+a5ed899d037286c2ba43c7685df431a0b0518470c9034a9b8d6a0a324d5d5bfa  evidence/sh-test/t_B.rs
+d1e5e02003402691a1348d0259907e43d1579bd0bc2617a0bdc27234369ea6a1  evidence/sh-test/t_C.elf
+9dfe8eeae73b5ca1b3a5a6845ba324d75430a52340694739bf625ed9f178c64a  evidence/sh-test/t_C.rs
+a37298b5151e9769d763d09ad3de88b9c4a1d220f2db8d806d91d581ace67809  evidence/sh-test/test.ld
+79d34bf7734215899b84526154f7f8273f1b4b532ac1fb66f08b03b98c93b56a  method/check_review_artifacts.py
+d8d91255efc3fa8d6ac0251b404b317753730b9c9c441c0da787119f17ab7d1b  method/code-review-strategy.md
+#
+# ---------------- 路径映射（仓库内 ← 采集工作区） ----------------
+# evidence/ARM-SPEC-POINTERS.md  <-  （主会话自述，无外部原件）
+# evidence/README.md  <-  review/evidence/README.md（主会话撰写）
+# evidence/ap.py  <-  .firecrawl/rc/ap.py
+# evidence/deny.out  <-  .firecrawl/rc/deny.out
+# evidence/el1inj.out  <-  .firecrawl/rc/el1inj.out
+# evidence/fix1.py  <-  .firecrawl/rc/fix1.py
+# evidence/gdb3.out  <-  .firecrawl/rc/gdb3.out
+# evidence/gdbint.qemu.out  <-  .firecrawl/rc/gdbint.qemu.out
+# evidence/geiger.out  <-  .firecrawl/rc/geiger.out
+# evidence/id2.gdb.out  <-  .firecrawl/rc/id2.gdb.out
+# evidence/id2.s  <-  .firecrawl/rc/id2.s
+# evidence/inj_hvc2.gdb  <-  .firecrawl/rc/inj_hvc2.gdb
+# evidence/inj_hvc2.out  <-  .firecrawl/rc/inj_hvc2.out
+# evidence/lock-before.txt  <-  .firecrawl/rc/lock-before.txt
+# evidence/murus.dis.txt  <-  .firecrawl/rc/murus.dis.txt
+# evidence/murus.text.asm  <-  .firecrawl/rc/murus.text.asm
+# evidence/reuse-lint.out  <-  .firecrawl/rc/reuse-lint.out
+# evidence/run1.out  <-  .firecrawl/rc/run1.out
+# evidence/run2.out  <-  .firecrawl/rc/run2.out
+# evidence/run3.out  <-  .firecrawl/rc/run3.out
+# evidence/run4.out  <-  .firecrawl/rc/run4.out
+# evidence/run5.out  <-  .firecrawl/rc/run5.out
+# evidence/sh.s  <-  .firecrawl/rc/sh.s
+# evidence/sh1.elf  <-  .firecrawl/rc/sh1.elf
+# evidence/sh42.elf  <-  .firecrawl/rc/sh42.elf
+# evidence/sp2.out  <-  .firecrawl/rc/sp2.out
+# evidence/test-run-int.log  <-  .firecrawl/rc/test-run-int.log
+# evidence/test-run.log  <-  .firecrawl/rc/test-run.log
+# evidence/y_1.gdb  <-  .firecrawl/rc/y_1.gdb
+# evidence/y_3.gdb  <-  .firecrawl/rc/y_3.gdb
+# evidence/geiger-aarch/guest-stub.err  <-  .firecrawl/rc/geiger-aarch/guest-stub.err
+# evidence/geiger-aarch/guest-stub.md  <-  .firecrawl/rc/geiger-aarch/guest-stub.md
+# evidence/geiger-aarch/hv-core.err  <-  .firecrawl/rc/geiger-aarch/hv-core.err
+# evidence/geiger-aarch/hv-core.md  <-  .firecrawl/rc/geiger-aarch/hv-core.md
+# evidence/geiger-aarch/platform-qemu-virt.err  <-  .firecrawl/rc/geiger-aarch/platform-qemu-virt.err
+# evidence/geiger-aarch/platform-qemu-virt.md  <-  .firecrawl/rc/geiger-aarch/platform-qemu-virt.md
+# evidence/sh-test/t_A.elf  <-  .firecrawl/rc/sh-test/t_A.elf
+# evidence/sh-test/t_A.rs  <-  .firecrawl/rc/sh-test/t_A.rs
+# evidence/sh-test/t_B.elf  <-  .firecrawl/rc/sh-test/t_B.elf
+# evidence/sh-test/t_B.rs  <-  .firecrawl/rc/sh-test/t_B.rs
+# evidence/sh-test/t_C.elf  <-  .firecrawl/rc/sh-test/t_C.elf
+# evidence/sh-test/t_C.rs  <-  .firecrawl/rc/sh-test/t_C.rs
+# evidence/sh-test/test.ld  <-  .firecrawl/rc/sh-test/test.ld
+# method/check_review_artifacts.py  <-  .firecrawl/check_review_artifacts.py
+# method/code-review-strategy.md  <-  doc/code-review-strategy.md
+#
+# ---------------- 已移除、未入库（原件仅在采集工作区 .firecrawl/rc/） ----------------
+# [removed] evidence/vtcr_el2_fields.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/armarm_vtcr_pages.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/p7634.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/p7656.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/bbm.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/ctxlist.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/ctxsync.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/vec.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/el2pt.txt   Arm DDI 0487 逐字提取件
+# [removed] evidence/tval.txt   Arm DDI 0487 逐字提取件

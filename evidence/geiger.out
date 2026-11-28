@@ -1,0 +1,144 @@
+
+===== murus-hv-core / target=aarch64-unknown-none
+
+Metric output format: x/y
+    x = unsafe code used by the build
+    y = total unsafe code found in the crate
+
+Symbols:
+    🔒  = No `unsafe` usage found, declares #![forbid(unsafe_code)]
+    ❓  = No `unsafe` usage found, missing #![forbid(unsafe_code)]
+    ☢️  = `unsafe` usage found
+
+Functions  Expressions  Impls  Traits  Methods  Dependency
+
+0/15       0/290        0/0    0/0     0/0      ❓  murus-hv-core 0.1.0
+
+0/15       0/290        0/0    0/0     0/0
+
+--- stderr ---
+     Removed 179 files, 67.8MiB total
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-6d1cbb579aeaeba3/build_script_build-6d1cbb579aeaeba3.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-6d1cbb579aeaeba3/build_script_build-6d1cbb579aeaeba3","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/murus_hv_core-ec89191daf86b24f.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libmurus_hv_core-ec89191daf86b24f.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Scanning done
+
+--- rc=0
+
+===== murus-hv-core / target=x86_64-unknown-linux-gnu
+
+Metric output format: x/y
+    x = unsafe code used by the build
+    y = total unsafe code found in the crate
+
+Symbols:
+    🔒  = No `unsafe` usage found, declares #![forbid(unsafe_code)]
+    ❓  = No `unsafe` usage found, missing #![forbid(unsafe_code)]
+    ☢️  = `unsafe` usage found
+
+Functions  Expressions  Impls  Traits  Methods  Dependency
+
+0/15       0/290        0/0    0/0     0/0      ❓  murus-hv-core 0.1.0
+
+0/15       0/290        0/0    0/0     0/0
+
+--- stderr ---
+     Removed 25 files, 9.7MiB total
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-6d1cbb579aeaeba3/build_script_build-6d1cbb579aeaeba3.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-6d1cbb579aeaeba3/build_script_build-6d1cbb579aeaeba3","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/murus_hv_core-ec89191daf86b24f.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libmurus_hv_core-ec89191daf86b24f.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+    Scanning done
+
+--- rc=0
+
+===== murus-platform-qemu-virt / target=aarch64-unknown-none
+--- stderr ---
+":null,"suggestion_applicability":null,"expansion":null}],"children":[],"rendered":null}],"rendered":"\u001b[1m\u001b[91merror[E0433]\u001b[0m\u001b[1m: cannot find `boot` in `murus_hv_core`\u001b[0m\n  \u001b[1m\u001b[94m--> \u001b[0mcrates/platform-qemu-virt/src/main.rs:52:29\n   \u001b[1m\u001b[94m|\u001b[0m\n\u001b[1m\u001b[94m52\u001b[0m \u001b[1m\u001b[94m|\u001b[0m     unsafe { murus_hv_core::boot::run(&QEMU_VIRT) }\n   \u001b[1m\u001b[94m|\u001b[0m                             \u001b[1m\u001b[91m^^^^\u001b[0m \u001b[1m\u001b[91mcould not find `boot` in `murus_hv_core`\u001b[0m\n   \u001b[1m\u001b[94m|\u001b[0m\n\u001b[1m\u001b[92mnote\u001b[0m: found an item that was configured out\n  \u001b[1m\u001b[94m--> \u001b[0mcrates/hv-core/src/lib.rs:38:9\n   \u001b[1m\u001b[94m|\u001b[0m\n\u001b[1m\u001b[94m37\u001b[0m \u001b[1m\u001b[94m|\u001b[0m #[cfg(target_arch = \"aarch64\")]\n   \u001b[1m\u001b[94m|\u001b[0m       \u001b[1m\u001b[94m-----------------------\u001b[0m \u001b[1m\u001b[94mthe item is gated behind the `aarch64` feature\u001b[0m\n\u001b[1m\u001b[94m38\u001b[0m \u001b[1m\u001b[94m|\u001b[0m pub mod boot;\n   \u001b[1m\u001b[94m|\u001b[0m         \u001b[1m\u001b[92m^^^^\u001b[0m\n\n"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/murus-2d5b411dc7026e3a.d","emit":"dep-info"}
+{"$message_type":"diagnostic","message":"aborting due to 1 previous error","code":null,"level":"error","spans":[],"children":[],"rendered":"\u001b[1m\u001b[91merror\u001b[0m\u001b[1m: aborting due to 1 previous error\u001b[0m\n\n"}
+{"$message_type":"diagnostic","message":"For more information about this error, try `rustc --explain E0433`.","code":null,"level":"failure-note","spans":[],"children":[],"rendered":"\u001b[1mFor more information about this error, try `rustc --explain E0433`.\u001b[0m\n"}
+error: could not compile `murus-platform-qemu-virt` (bin "murus")
+
+Caused by:
+  process didn't exit successfully: `/home/nikos/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name murus --edition=2021 crates/platform-qemu-virt/src/main.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,metadata -C panic=abort -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=2b6e15f6e376bf2e -C extra-filename=-2d5b411dc7026e3a --out-dir /home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps -C incremental=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/incremental -L dependency=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps --extern murus_hv_core=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libmurus_hv_core-ec89191daf86b24f.rmeta --extern platform_qemu_virt=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libplatform_qemu_virt-be2bafe95e53f145.rmeta --check-cfg 'cfg(ferrocene)'` (exit status: 1)
+error: Cargo("1 job failed")
+
+--- rc=1
+
+===== murus-platform-qemu-virt / target=x86_64-unknown-linux-gnu
+--- stderr ---
+":null,"suggestion_applicability":null,"expansion":null}],"children":[],"rendered":null}],"rendered":"\u001b[1m\u001b[91merror[E0433]\u001b[0m\u001b[1m: cannot find `boot` in `murus_hv_core`\u001b[0m\n  \u001b[1m\u001b[94m--> \u001b[0mcrates/platform-qemu-virt/src/main.rs:52:29\n   \u001b[1m\u001b[94m|\u001b[0m\n\u001b[1m\u001b[94m52\u001b[0m \u001b[1m\u001b[94m|\u001b[0m     unsafe { murus_hv_core::boot::run(&QEMU_VIRT) }\n   \u001b[1m\u001b[94m|\u001b[0m                             \u001b[1m\u001b[91m^^^^\u001b[0m \u001b[1m\u001b[91mcould not find `boot` in `murus_hv_core`\u001b[0m\n   \u001b[1m\u001b[94m|\u001b[0m\n\u001b[1m\u001b[92mnote\u001b[0m: found an item that was configured out\n  \u001b[1m\u001b[94m--> \u001b[0mcrates/hv-core/src/lib.rs:38:9\n   \u001b[1m\u001b[94m|\u001b[0m\n\u001b[1m\u001b[94m37\u001b[0m \u001b[1m\u001b[94m|\u001b[0m #[cfg(target_arch = \"aarch64\")]\n   \u001b[1m\u001b[94m|\u001b[0m       \u001b[1m\u001b[94m-----------------------\u001b[0m \u001b[1m\u001b[94mthe item is gated behind the `aarch64` feature\u001b[0m\n\u001b[1m\u001b[94m38\u001b[0m \u001b[1m\u001b[94m|\u001b[0m pub mod boot;\n   \u001b[1m\u001b[94m|\u001b[0m         \u001b[1m\u001b[92m^^^^\u001b[0m\n\n"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/murus-2d5b411dc7026e3a.d","emit":"dep-info"}
+{"$message_type":"diagnostic","message":"aborting due to 1 previous error","code":null,"level":"error","spans":[],"children":[],"rendered":"\u001b[1m\u001b[91merror\u001b[0m\u001b[1m: aborting due to 1 previous error\u001b[0m\n\n"}
+{"$message_type":"diagnostic","message":"For more information about this error, try `rustc --explain E0433`.","code":null,"level":"failure-note","spans":[],"children":[],"rendered":"\u001b[1mFor more information about this error, try `rustc --explain E0433`.\u001b[0m\n"}
+error: could not compile `murus-platform-qemu-virt` (bin "murus")
+
+Caused by:
+  process didn't exit successfully: `/home/nikos/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name murus --edition=2021 crates/platform-qemu-virt/src/main.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,metadata -C panic=abort -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=2b6e15f6e376bf2e -C extra-filename=-2d5b411dc7026e3a --out-dir /home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps -C incremental=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/incremental -L dependency=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps --extern murus_hv_core=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libmurus_hv_core-ec89191daf86b24f.rmeta --extern platform_qemu_virt=/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libplatform_qemu_virt-be2bafe95e53f145.rmeta --check-cfg 'cfg(ferrocene)'` (exit status: 1)
+error: Cargo("1 job failed")
+
+--- rc=1
+
+===== murus-guest-stub / target=aarch64-unknown-none
+
+Metric output format: x/y
+    x = unsafe code used by the build
+    y = total unsafe code found in the crate
+
+Symbols:
+    🔒  = No `unsafe` usage found, declares #![forbid(unsafe_code)]
+    ❓  = No `unsafe` usage found, missing #![forbid(unsafe_code)]
+    ☢️  = `unsafe` usage found
+
+Functions  Expressions  Impls  Traits  Methods  Dependency
+
+0/0        0/0          0/0    0/0     0/0      ❓  murus-guest-stub 0.1.0
+
+0/0        0/0          0/0    0/0     0/0
+
+--- stderr ---
+     Removed 54 files, 19.4MiB total
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-e31da8f08c6a57f6/build_script_build-e31da8f08c6a57f6.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-e31da8f08c6a57f6/build_script_build-e31da8f08c6a57f6","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/guest_stub-180b7e3169c37266.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libguest_stub-180b7e3169c37266.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+    Scanning done
+
+--- rc=0
+
+===== murus-guest-stub / target=x86_64-unknown-linux-gnu
+
+Metric output format: x/y
+    x = unsafe code used by the build
+    y = total unsafe code found in the crate
+
+Symbols:
+    🔒  = No `unsafe` usage found, declares #![forbid(unsafe_code)]
+    ❓  = No `unsafe` usage found, missing #![forbid(unsafe_code)]
+    ☢️  = `unsafe` usage found
+
+Functions  Expressions  Impls  Traits  Methods  Dependency
+
+0/0        0/0          0/0    0/0     0/0      ❓  murus-guest-stub 0.1.0
+
+0/0        0/0          0/0    0/0     0/0
+
+--- stderr ---
+     Removed 24 files, 8.9MiB total
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-e31da8f08c6a57f6/build_script_build-e31da8f08c6a57f6.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-e31da8f08c6a57f6/build_script_build-e31da8f08c6a57f6","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/guest_stub-180b7e3169c37266.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libguest_stub-180b7e3169c37266.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+    Scanning done
+
+--- rc=0

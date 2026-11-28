@@ -1,0 +1,116 @@
+# MISSING LICENSES
+
+'Apache-2.0' found in:
+* doc/核查报告-2026-11-24.md
+
+# MISSING COPYRIGHT AND LICENSING INFORMATION
+
+The following files have no copyright and licensing information:
+* .cargo/config.toml
+* .github/workflows/ci.yml
+* .gitignore
+* CONTRIBUTING.md
+* Cargo.lock
+* Cargo.toml
+* Makefile
+* NOTES.md
+* README.md
+* crates/guest-stub/Cargo.toml
+* crates/guest-stub/build.rs
+* crates/guest-stub/linker.ld
+* crates/guest-stub/src/main.rs
+* crates/hv-core/Cargo.toml
+* crates/hv-core/build.rs
+* crates/hv-core/src/arch/boot.rs
+* crates/hv-core/src/arch/context.rs
+* crates/hv-core/src/arch/mem.rs
+* crates/hv-core/src/arch/mod.rs
+* crates/hv-core/src/arch/sysregs.rs
+* crates/hv-core/src/arch/vectors.rs
+* crates/hv-core/src/boot.rs
+* crates/hv-core/src/ipc.rs
+* crates/hv-core/src/lib.rs
+* crates/hv-core/src/partition.rs
+* crates/hv-core/src/platform.rs
+* crates/hv-core/src/scheduler.rs
+* crates/hv-core/src/stage2.rs
+* crates/hv-core/src/vm.rs
+* crates/platform-qemu-virt/Cargo.toml
+* crates/platform-qemu-virt/build.rs
+* crates/platform-qemu-virt/linker.ld
+* crates/platform-qemu-virt/src/gic.rs
+* crates/platform-qemu-virt/src/lib.rs
+* crates/platform-qemu-virt/src/main.rs
+* crates/platform-qemu-virt/src/memory.rs
+* crates/platform-qemu-virt/src/timer.rs
+* crates/platform-qemu-virt/src/uart.rs
+* doc/aou-assumptions.md
+* doc/architecture-decisions.md
+* doc/automotive-virtual-platform-specification-readthedocs-io-en-latest.pdf
+* doc/automotive-virtual-platform-specification-zh.md
+* doc/ferrocene-certified-subset.md
+* doc/functional-safety-certification.md
+* doc/hypervisor-ecosystem-fragmentation.md
+* doc/project-vision.md
+* doc/prompt-phase0.md
+* doc/prompt.md
+* doc/requirements.md
+* doc/toolchain-setup.md
+* doc/翻译-Git分支管理的典范.pdf
+* doc/车机Hypervisor调研-Rust实现.md
+* lab/README.md
+* lab/hello-aarch64/.cargo/config.toml
+* lab/hello-aarch64/Cargo.lock
+* lab/hello-aarch64/Cargo.toml
+* lab/hello-aarch64/README.md
+* lab/hello-aarch64/build.rs
+* lab/hello-aarch64/linker.ld
+* lab/hello-aarch64/run-hyp.sh
+* lab/hello-aarch64/run.sh
+* lab/hello-aarch64/src/main.rs
+* rust-toolchain.toml
+* sources/README.md
+* sources/kmutex_slide.pdf
+* sources/kmutex_slide.txt
+* sources/talk.txt
+* sources/zshm.html
+* sources/zvm_cmp.html
+* tools/ferrocene-check.sh
+* tools/fp-audit.sh
+
+The following files have no licensing information:
+* NOTICE
+* sources/hal_sdv.html
+* sources/hal_sdv.txt
+* sources/sdv_survey.html
+* sources/sdv_survey.txt
+
+# SUMMARY
+
+* Bad licenses: 0
+* Deprecated licenses: 0
+* Licenses without file extension: 0
+* Missing licenses: Apache-2.0
+* Unused licenses: 0
+* Used licenses: Apache-2.0
+* Read errors: 0
+* Invalid SPDX License Expressions: 0
+* Files with copyright information: 6 / 77
+* Files with license information: 1 / 77
+
+Unfortunately, your project is not compliant with version 3.3 of the REUSE Specification :-(
+
+
+# RECOMMENDATIONS
+
+* Fix missing licenses: For at least one of the license identifiers provided by
+  the 'SPDX-License-Identifier' tags, there is no corresponding license text
+  file in the 'LICENSES' directory. For SPDX license identifiers, you can simply
+  run 'reuse download --all' to get any missing ones. For custom licenses
+  (starting with 'LicenseRef-'), you need to add these files yourself.
+* Fix missing copyright/licensing information: For one or more files, the tool
+  cannot find copyright and/or licensing information. You typically do this by
+  adding 'SPDX-FileCopyrightText' and 'SPDX-License-Identifier' tags to each
+  file. The tutorial explains additional ways to do this:
+  <https://reuse.software/tutorial/>
+

@@ -1,0 +1,7 @@
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[switch 1] vm=0 counter=0
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=506
+[Murus] unexpected sync trap EC=0x20 esr=0x82000005 elr=0x200 far=0x200 hpfar=0x0

@@ -1,0 +1,18 @@
+     Removed 7 files, 9.4MiB total
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-platform-qemu-virt-68412e97177b596b/build_script_build-68412e97177b596b.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/murus_hv_core-dcf7dff0d257780f.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libmurus_hv_core-dcf7dff0d257780f.rmeta","emit":"metadata"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-platform-qemu-virt-68412e97177b596b/build_script_build-68412e97177b596b","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/platform_qemu_virt-e3beadbceeee7a93.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libplatform_qemu_virt-e3beadbceeee7a93.rmeta","emit":"metadata"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/murus-300a5e9a78d0b91c.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libmurus-300a5e9a78d0b91c.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+    Scanning done
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/Cargo.toml
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-98f077c40937ff5d/out/guest-stub.bin
+error: Found 2 warnings

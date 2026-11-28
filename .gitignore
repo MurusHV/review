@@ -1,0 +1,15 @@
+# 公网/公开托管前置排除项：Arm DDI 0487 逐字提取件（Proprietary Notice 保留复制权）
+# 需要时按 evidence/ARM-SPEC-POINTERS.md 的表号＋页码在本地重新提取，勿入库。
+evidence/vtcr_el2_fields.txt
+evidence/armarm_vtcr_pages.txt
+evidence/p76*.txt
+evidence/bbm.txt
+evidence/vec.txt
+evidence/ctxlist.txt
+evidence/ctxsync.txt
+evidence/el2pt.txt
+evidence/tval.txt
+
+# 编辑器/系统临时物
+*.swp
+.DS_Store

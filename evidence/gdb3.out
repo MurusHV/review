@@ -1,0 +1,11 @@
+The target architecture is set to "aarch64".
+0x0000000040080000 in _start ()
+Breakpoint 1 at 0x400825f8
+restore_and_eret + 4 in section .text
+
+Breakpoint 1, 0x00000000400825f8 in kernel_main ()
+No symbol table info available.
+#0  0x00000000400825f8 in kernel_main ()
+#1  0x0000000040080038 in _start ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+[Inferior 1 (process 1) detached]

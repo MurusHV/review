@@ -1,0 +1,30 @@
+# `evidence/` — 取证产物副本
+
+这些文件原先散在分析工作区的 `.firecrawl/rc/`（不在任何 git 仓库内，会话结束即可能丢失）。本目录是它们的**交付副本**，逐文件的仓库内路径 ← 原始路径映射见 [MANIFEST.sha256](MANIFEST.sha256) 尾部。
+
+```sh
+# 在仓库根校验（45 项：evidence/ 43 件 ＋ method/ 2 件，副本合计约 560 KB）
+sha256sum -c evidence/MANIFEST.sha256
+```
+
+## 分组说明
+
+| 文件 | 是什么 | 对应结论 |
+| --- | --- | --- |
+| `run1.out` … `run5.out`、`test-run.log`、`test-run-int.log` | `make test-run` 五次复跑的 stdout 与字节数（用于否证「输出不确定」） | 回归层致命路径项 |
+| [ARM-SPEC-POINTERS.md](ARM-SPEC-POINTERS.md) | **DDI 0487 条文引用点清单**：10 处引用（S-1～S-10），每条给「章节号＋表号＋PDF 页码＋本工作区自己的结论表述」。原先随产物入库的 10 个逐字提取件已于 2026-11-28 11:55 移除，不入本仓库、不入 git 历史 | **H-1**（P0，S-2＋S-3）、VTCR 位段（S-1）、S2AP（S-4）、break-before-make（S-5）、异常返回与序（S-6／S-7／S-8）、定时器（S-9／S-10） |
+| `sp2.out` | 一次 `make test-run` 的 stdout：**12 次切换全程 `counter=0`**，与 `test-run.log`／`run*.out` 中 counter 有值的输出不同，属同批实验的另一变体。文件内未标注当时的实验参数——**要复现请以 `run-gates.sh` ＋ `test-run.log` 为准，别拿本文件当基线** | 需求层第 26／29 行、一致性层 S-4、并发层 RC-10（「两个 VM 计数器均增长」判不满足那一族） |
+| `id2.gdb.out`、`id2.s` | QEMU Cortex-A72 的 ID 寄存器实读（`id_aa64mmfr0/1_el1`、`id_aa64pfr0_el1`）：`.s` 是探针源码，`.out` 是 gdb 读回的值的会话记录 | 「实现定义行为不能按 TRM 默认值假定」类结论 |
+| `murus.dis.txt`、`murus.text.asm` | 被审产物 `.text` 反汇编（`.text` 段 0 条 FP/SIMD 指令的原始依据） | fp-audit 门禁、R-002 相关 |
+| `sh.s`、`sh1.elf`、`sh42.elf`、`sh-test/` | semihosting `SYS_EXIT_EXTENDED` 退出码最小复现（AOU-008 结论的证据） | 一致性层第 31 行 |
+| `inj_hvc2.gdb`、`inj_hvc2.out`、`y_1.gdb`、`y_3.gdb`、`el1inj.out`、`gdb3.out`、`gdbint.qemu.out` | 故障注入会话（`hvc #2`、非 EL2 启动等）脚本与输出 | 异常路由与致命路径项 |
+| `geiger-aarch/*.md`、`geiger-aarch/*.err` | `cargo geiger` 在 `CARGO_BUILD_TARGET=aarch64-unknown-none` 下的真实报告 | **U-1** 闭合、F2／F4 |
+| `geiger.out` | **host 对照组**：不带 target 时的假绿输出（`0/15`、`0/290`） | F2 的陷阱证据，别单独看它 |
+| `deny.out`、`reuse-lint.out`、`lock-before.txt` | `cargo deny check`（rc=4）、`reuse lint`（rc=1）原始输出与 `Cargo.lock` 校验值 | **U-2** 闭合、F1／F3 |
+| `ap.py`、`fix1.py` | 主会话当时的提取／核对脚本（可复算，不作为交付物） | 过程件 |
+
+## 使用提示（务必读）
+
+1. **本仓库不含第三方逐字文本**：`evidence/` 里的 10 个 Arm DDI 0487 逐字提取件已移除并改为 `ARM-SPEC-POINTERS.md`（表号＋页码＋我们的自述结论）。移除依据是该 PDF 第 ii 页的「Non-Confidential Proprietary Notice」——「公开可得」只表示不受 NDA 约束，不授予再分发权；而本仓库若要按 Apache-2.0 发布，入库即等于替 Arm 授予它从未给出的复制权，与 ADR-011 已定 P0 的 CC BY-NC-SA 整理版入库同类。`../.gitignore` 已加排除规则，防止后续轮次不小心再加回来。**若确实需要原始提取件**（例如逐字段复核），按 POINTERS 的页码本地重提取即可，或从分析工作区 `.firecrawl/rc/` 单独取，不走 git。另注：`murus.dis.txt`／`murus.text.asm` 是构建产物派生文本，可随 `run-gates.sh` 重跑再生，属可选瘦身项。
+2. **同会话采集**：这些产物与分析它们结论的文档出自同一会话，不构成独立验证。`MANIFEST.sha256` 只保证传输不被篡改。
+3. **命名不变**：副本保持原文件名，是为了让 `log.md`／`findings/` 里的引用能按上表直接换算，不要重命名。

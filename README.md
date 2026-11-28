@@ -1,0 +1,56 @@
+# Murus 首轮 AI review 交付包（`murus/` @ `758a311`）
+
+> 本目录是**独立 git 仓库**，用于把 review 结论与取证产物从分析工作区有序传递到开发机。
+> 它**不是** Murus 源码仓库的一部分，也不含任何对 Murus 代码的改动——整个首轮期间 `murus/` 保持只读（`git status` 0 行、`Cargo.lock` md5 未变）。
+
+## 1. 三分钟读法
+
+1. 先读 [handoff-20261128-milestone.md](handoff-20261128-milestone.md) —— 交付主体：22 条必修动作（§1.1–1.5 的 18 项 ＋ §1.6 的 4 项门禁动作）、AoU 候选、FMEA 候选。
+2. 需知结论怎么来的、误报在哪、规则如何校准 → [log.md](log.md)（§1 独立性声明、§3 全部裁决与取证更正规、§5 每轮统计）。
+3. 逐条证据与原文摘录 → [findings/](findings/) 三份报告（需求 198 行 / 一致性 113 行 / 回归-并发 152 行，共 102 条结论行）。
+4. 复核门禁是否真的跑过 → [gates/20261128-758a311.log](gates/20261128-758a311.log) ＋ [evidence/](evidence/)。
+5. 方法本身（三层维度、提示词模板、取证纪律）→ [method/code-review-strategy.md](method/code-review-strategy.md)。
+
+## 2. 目录结构
+
+| 路径 | 内容 | 谁写的 |
+| --- | --- | --- |
+| `handoff-20261128-milestone.md` | 交付清单（唯一需要排期的文档） | 主会话 |
+| `log.md` | 轮次日志：门禁可跑性、取证更正、人工裁决、每轮统计 | 主会话 |
+| `rules.md` | 检查规则：§3 判据分类、§4 FP 白名单（现 2 条：R-001／R-002） | 人批＋主会话 |
+| `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正（`_template.md` 是模板） | reviewer＋主会话 |
+| `round1/` | 派给三个 reviewer 的任务包（含判据引用与约束），用于复现 review | 主会话 |
+| `gates/` | 前置门（G1–G9）原始日志与退出码 | `run-gates.sh` |
+| `evidence/` | 43 件取证产物副本 ＋ `MANIFEST.sha256` ＋ `ARM-SPEC-POINTERS.md`；**不含任何第三方逐字文本** | 见该目录 README |
+| `method/` | review 策略文档快照 ＋ 格式自检脚本 | 快照，非正本 |
+| `run-gates.sh` | 门禁复跑脚本（开发机 CI 的参照实现，非最终形态） | 主会话 |
+
+## 3. 路径别名（文档里的引用怎么解析）
+
+首轮结论写在分析工作区里，因此文中路径有三类前缀，clone 后按下表换算：
+
+| 文中写法 | 本仓库内 | 说明 |
+| --- | --- | --- |
+| `../doc/code-review-strategy.md` | `method/code-review-strategy.md` | 快照，正本仍在分析工作区；两者内容以 `MANIFEST.sha256` 固定 |
+| `.firecrawl/rc/<file>`、`../.firecrawl/rc/<file>` | `evidence/<file>` | 取证产物副本，逐文件映射见 `evidence/MANIFEST.sha256` 尾部「路径映射」段 |
+| `murus/crates/...`、`murus/doc/...`、`NOTES.md` | **不在本仓库内** | 指 Murus 仓库工作树（被审 commit `758a311`）。建议把本仓库 clone 到与 `murus` 同级目录，判据与代码锚点即可按 `../murus/...` 打开 |
+
+## 4. 完整性校验
+
+```sh
+sha256sum -c evidence/MANIFEST.sha256      # 45 项副本，约 560 KB
+```
+
+校验只证明「副本与分析工作区原件一致」，**不证明原件正确**：产物采集与报告撰写发生在同一会话，独立性限制见 `log.md` §1 的声明。要真正独立复核，需在开发机重跑 `run-gates.sh` 并另起一次 review。
+
+## 5. 使用约定
+
+- **findings 报告只追加、不删改**：被推翻的结论在其后开「更正 N」段，写明覆盖了哪一行（首轮已有 3 例，见 `log.md` §3）。
+- **FP 白名单只能由人批准**：agent 认为某类告警属误报，一律先写进 `rules.md` §4.1 候选，不得自行入 §4。
+- **不入库的三类内容**：① Arm DDI 0487 逐字条文（改为 `evidence/ARM-SPEC-POINTERS.md` 的表号＋页码＋自述结论，依据该 PDF 第 ii 页 Proprietary Notice；`.gitignore` 已加排除）；② Murus 源码本身（本仓库只做 review，判据与代码锚点指向 Murus 工作树）；③ 被审仓库的构建产物（可随 `run-gates.sh` 再生）。
+- **定级口径**：P0＝影响隔离语义或认证前提；P1＝影响 CI 结论可信度／证据链缺口；P2＝覆盖面与口径问题。判据分级必须核到小节层级（见 `method/code-review-strategy.md` §8.3 第 9 条）。
+- **回写状态**：开发机处理完某动作后，在 handoff 对应行尾追加「已修 @ commit」或「不修，理由」，不要删除原行，也不要改 `murus/` 之外的本仓库历史（后续轮次请新开 `findings/2026xxxx-*.md`）。
+
+## 6. 已知未闭合项（别在本仓库里找答案）
+
+真板实测类无法在分析工作区闭合：CNTHP PPI 路由、PL011 复位值、SCTLR_EL2 复位值、SMP 故障注入。见 handoff §5。

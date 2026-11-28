@@ -1,0 +1,18 @@
+nohup: 忽略输入
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[switch 1] vm=0 counter=0
+[switch 2] vm=1 counter=0
+[switch 3] vm=0 counter=0
+[switch 4] vm=1 counter=0
+[switch 5] vm=0 counter=0
+[switch 6] vm=1 counter=0
+[hypercall] vm0 LOG 0x50001000
+[switch 7] vm=0 counter=0
+[switch 8] vm=1 counter=0
+[switch 9] vm=0 counter=0
+[switch 10] vm=1 counter=0
+[switch 11] vm=0 counter=0
+[switch 12] vm=1 counter=0
+[Murus] TEST PASS (switches = 12)

@@ -1,0 +1,18 @@
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[switch 1] vm=0 counter=0
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=22714
+[hypercall] vm0 LOG 0x50001000
+[switch 3] vm=0 counter=39141
+[switch 4] vm=1 counter=65985
+[switch 5] vm=0 counter=83233
+[switch 6] vm=1 counter=109946
+[switch 7] vm=0 counter=127119
+[switch 8] vm=1 counter=154360
+[switch 9] vm=0 counter=170808
+[switch 10] vm=1 counter=197983
+[switch 11] vm=0 counter=214725
+[switch 12] vm=1 counter=241262
+[Murus] TEST PASS (switches = 12)

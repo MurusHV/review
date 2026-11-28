@@ -1,0 +1,11 @@
+     Removed 14 files, 19.2MiB total
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-a877e1cc8a584dab/build_script_build-a877e1cc8a584dab.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-a877e1cc8a584dab/build_script_build-a877e1cc8a584dab","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/guest_stub-022c703131a0ac27.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libguest_stub-022c703131a0ac27.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Scanning done
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-98f077c40937ff5d/out/guest-stub.bin
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/Cargo.toml
+error: Found 2 warnings

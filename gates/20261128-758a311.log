@@ -1,0 +1,2034 @@
+
+==== [00:43:10] 环境版本（结论互认的前提，必须入日志） ====
+host: Linux 6.8.0-40-generic
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+qemu: QEMU emulator version 10.2.2
+llvm-objdump(toolchain): /home/nikos/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objdump
+objdump(host): /usr/bin/objdump
+cargo-geiger: 未安装
+cargo-deny: 未安装
+reuse: 未安装
+
+==== [00:43:10] G1-build :: make build ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt)
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+    Finished `release` profile [optimized] target(s) in 0.66s
+[G1-build] exit=0
+
+==== [00:43:10] G2-units :: cargo test -p murus-hv-core ====
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (target/debug/deps/murus_hv_core-8ce8dc2b477bb75a)
+
+running 18 tests
+test ipc::tests::ipc_region_fits_in_partition ... ok
+test partition::tests::access_s2ap_encoding ... ok
+test partition::tests::partition_alignment_check ... ok
+test partition::tests::offset_constants_are_inside_first_2m_block ... ok
+test partition::tests::partition_rejects_unaligned ... ok
+test ipc::tests::layout_has_no_overlap ... ok
+test scheduler::tests::alternates_vm0_vm1 ... ok
+test scheduler::tests::exits_after_threshold ... ok
+test stage2::tests::non_executable_partition_sets_xn ... ok
+test stage2::tests::builds_identity_mapping ... ok
+test stage2::tests::read_only_partition_sets_s2ap ... ok
+test stage2::tests::rejects_ipa_overflow ... ok
+test stage2::tests::rejects_small_buffer ... ok
+test stage2::tests::rejects_unaligned_base ... ok
+test stage2::tests::vm1_maps_later_partition ... ok
+test vm::tests::entry_context_sets_x0_pc_and_el1h ... ok
+test vm::tests::round_robin_alternates ... ok
+test vm::tests::vmid_is_never_zero ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests murus_hv_core
+
+running 2 tests
+test crates/hv-core/src/stage2.rs - stage2::Stage2Builder::build (line 85) ... ok
+test crates/hv-core/src/partition.rs - partition::Partition (line 48) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+[G2-units] exit=0
+
+==== [00:43:11] G3-doctests :: cargo test --doc --workspace ====
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+   Doc-tests murus_hv_core
+
+running 2 tests
+test crates/hv-core/src/partition.rs - partition::Partition (line 48) ... ok
+test crates/hv-core/src/stage2.rs - stage2::Stage2Builder::build (line 85) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests platform_qemu_virt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[G3-doctests] exit=0
+
+==== [00:43:11] G4-fp-audit :: bash tools/fp-audit.sh ====
+fp-audit: ✓ 共扫描 6 个文件，未发现浮点/SIMD/SVE 指令。
+[G4-fp-audit] exit=0
+
+==== [00:43:12] G5-test-run :: timeout 30s make test-run ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none
+    Finished `release` profile [optimized] target(s) in 0.01s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2G -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+make: *** [Makefile:54: test-run] 已终止
+[G5-test-run] exit=124
+
+==== [00:43:42] G6-CI 输出断言（照抄 ci.yml 的 grep 项） ====
+未命中: running at EL2
+未命中: \[switch 1[01]\]
+未命中: vm=0 counter=
+未命中: vm=1 counter=
+未命中: TEST PASS
+
+==== [00:43:42] G6b-失败关键字（出现即为问题） ====
+命中行数: 0
+
+==== [00:43:42] G7-clippy :: cargo clippy --target aarch64-unknown-none --all-targets -- -D warnings ====
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt)
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+error[E0463]: can't find crate for `test`
+
+error[E0463]: can't find crate for `std`
+  |
+  = note: the `aarch64-unknown-none` target may not support the standard library
+  = note: `std` is required by `murus_hv_core` because it does not declare `#![no_std]`
+
+error: cannot resolve a prelude import
+
+For more information about this error, try `rustc --explain E0463`.
+error: could not compile `murus-guest-stub` (bin "guest-stub" test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: cannot find attribute `test` in this scope
+  --> crates/hv-core/src/ipc.rs:21:7
+   |
+21 |     #[test]
+   |       ^^^^
+   |
+help: consider importing this attribute macro
+   |
+19 +     use core::prelude::rust_2024::test;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/ipc.rs:23:9
+   |
+23 |         assert_eq!(IPC_READ_INDEX_OFFSET, 0);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+19 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/ipc.rs:24:9
+   |
+24 |         assert_eq!(IPC_WRITE_INDEX_OFFSET, 4);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+19 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/ipc.rs:25:9
+   |
+25 |         assert_eq!(IPC_DATA_OFFSET, 8);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+19 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/ipc.rs:26:9
+   |
+26 |         assert_eq!(IPC_TOTAL_BYTES, 8 + IPC_RING_BYTES);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+19 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert` in this scope
+  --> crates/hv-core/src/ipc.rs:27:9
+   |
+27 |         assert!(IPC_RING_BYTES.is_power_of_two());
+   |         ^^^^^^
+   |
+help: consider importing this macro
+   |
+19 +     use core::assert;
+   |
+
+error: cannot find attribute `test` in this scope
+  --> crates/hv-core/src/ipc.rs:30:7
+   |
+30 |     #[test]
+   |       ^^^^
+   |
+help: consider importing this attribute macro
+   |
+19 +     use core::prelude::rust_2024::test;
+   |
+
+error: cannot find macro `assert` in this scope
+  --> crates/hv-core/src/ipc.rs:33:9
+   |
+33 | ...   assert!(crate::partition::GUEST_IPC_OFFSET as usize + IPC_TOTAL_BY...
+   |       ^^^^^^
+   |
+help: consider importing this macro
+   |
+19 +     use core::assert;
+   |
+
+error: cannot find attribute `derive` in this scope
+  --> crates/hv-core/src/partition.rs:20:3
+   |
+20 | #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+   |   ^^^^^^
+   |
+help: consider importing this attribute macro
+   |
+ 6 + use core::derive;
+   |
+
+error: cannot find attribute `derive` in this scope
+  --> crates/hv-core/src/partition.rs:63:3
+   |
+63 | #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+   |   ^^^^^^
+   |
+help: consider importing this attribute macro
+   |
+ 6 + use core::derive;
+   |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/partition.rs:103:7
+    |
+103 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+101 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert` in this scope
+   --> crates/hv-core/src/partition.rs:105:9
+    |
+105 |         assert!(GUEST_CODE_OFFSET < 2 * 1024 * 1024);
+    |         ^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert;
+    |
+
+error: cannot find macro `assert` in this scope
+   --> crates/hv-core/src/partition.rs:106:9
+    |
+106 |         assert!(GUEST_COUNTER_OFFSET < 2 * 1024 * 1024);
+    |         ^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert;
+    |
+
+error: cannot find macro `assert` in this scope
+   --> crates/hv-core/src/partition.rs:107:9
+    |
+107 |         assert!(GUEST_IPC_OFFSET < 2 * 1024 * 1024);
+    |         ^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/partition.rs:110:7
+    |
+110 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+101 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/partition.rs:112:9
+    |
+112 |         assert_eq!(Access::ReadWrite.s2ap_bits(), 0b11);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/partition.rs:113:9
+    |
+113 |         assert_eq!(Access::ReadOnly.s2ap_bits(), 0b01);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/partition.rs:116:7
+    |
+116 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+101 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert` in this scope
+   --> crates/hv-core/src/partition.rs:125:9
+    |
+125 |         assert!(p.is_2m_aligned());
+    |         ^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/partition.rs:126:9
+    |
+126 |         assert_eq!(p.counter_addr(), 0x50001000);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/partition.rs:127:9
+    |
+127 |         assert_eq!(p.ipc_addr(), 0x50002000);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/partition.rs:128:9
+    |
+128 |         assert_eq!(p.code_addr(), 0x50000000);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/partition.rs:131:7
+    |
+131 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+101 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert` in this scope
+   --> crates/hv-core/src/partition.rs:140:9
+    |
+140 |         assert!(!p.is_2m_aligned());
+    |         ^^^^^^
+    |
+help: consider importing this macro
+    |
+101 +     use core::assert;
+    |
+
+error: cannot find attribute `derive` in this scope
+  --> crates/hv-core/src/platform.rs:10:3
+   |
+10 | #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+   |   ^^^^^^
+   |
+help: consider importing this attribute macro
+   |
+ 7 + use core::derive;
+   |
+
+error: cannot find attribute `derive` in this scope
+  --> crates/hv-core/src/scheduler.rs:12:3
+   |
+12 | #[derive(Debug, Clone, Copy)]
+   |   ^^^^^^
+   |
+help: consider importing this attribute macro
+   |
+ 6 + use core::derive;
+   |
+
+error: cannot find attribute `test` in this scope
+  --> crates/hv-core/src/scheduler.rs:63:7
+   |
+63 |     #[test]
+   |       ^^^^
+   |
+help: consider importing this attribute macro
+   |
+61 +     use core::prelude::rust_2024::test;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/scheduler.rs:66:9
+   |
+66 |         assert_eq!(s.current(), VmId::Vm0);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+61 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/scheduler.rs:67:9
+   |
+67 |         assert_eq!(s.advance(), VmId::Vm0);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+61 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/scheduler.rs:68:9
+   |
+68 |         assert_eq!(s.current(), VmId::Vm1);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+61 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/scheduler.rs:69:9
+   |
+69 |         assert_eq!(s.advance(), VmId::Vm1);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+61 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/scheduler.rs:70:9
+   |
+70 |         assert_eq!(s.current(), VmId::Vm0);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+61 +     use core::assert_eq;
+   |
+
+error: cannot find macro `assert_eq` in this scope
+  --> crates/hv-core/src/scheduler.rs:71:9
+   |
+71 |         assert_eq!(s.switches(), 2);
+   |         ^^^^^^^^^
+   |
+help: consider importing this macro
+   |
+61 +     use core::assert_eq;
+   |
+
+error: cannot find attribute `test` in this scope
+  --> crates/hv-core/src/scheduler.rs:74:7
+   |
+74 |     #[test]
+   |       ^^^^
+   |
+help: consider importing this attribute macro
+   |
+61 +     use core::prelude::rust_2024::test;
+   |
+
+error: cannot find macro `assert` in this scope
+  --> crates/hv-core/src/scheduler.rs:80:9
+   |
+80 |         assert!(s.should_exit());
+   |         ^^^^^^
+   |
+help: consider importing this macro
+   |
+61 +     use core::assert;
+   |
+
+error: cannot find attribute `derive` in this scope
+  --> crates/hv-core/src/stage2.rs:46:3
+   |
+46 | #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+   |   ^^^^^^
+   |
+help: consider importing this attribute macro
+   |
+30 + use core::derive;
+   |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/stage2.rs:200:7
+    |
+200 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+184 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:204:9
+    |
+204 |         assert_eq!(n, STAGE2_SIZE);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:208:9
+    |
+208 |         assert_eq!(l1 & 0b11, 0b11); // 表描述符
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:209:9
+    |
+209 | ...   assert_eq!(l1 & 0x0000_FFFF_FFFF_F000, ROOT_PA + LEVEL2_OFFSET as...
+    |       ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: manual implementation of `.is_multiple_of()`
+  --> crates/hv-core/src/partition.rs:80:9
+   |
+80 |         self.base % (2 * 1024 * 1024) == 0 && self.size % (2 * 1024 * 10...
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `self.base.is_multiple_of(2 * 1024 * 1024)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+   = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:213:17
+    |
+213 | ...   assert_eq!(Stage2Builder::read_entry(&buf, LEVEL1_OFFSET, i), 0);
+    |       ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: manual implementation of `.is_multiple_of()`
+  --> crates/hv-core/src/partition.rs:80:47
+   |
+80 | ...024) == 0 && self.size % (2 * 1024 * 1024) == 0
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `self.size.is_multiple_of(2 * 1024 * 1024)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:219:9
+    |
+219 |         assert_eq!(first_idx, 0x80);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/hv-core/src/stage2.rs:109:12
+    |
+109 |         if partition.base % BLOCK_SIZE != 0 {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `!partition.base.is_multiple_of(BLOCK_SIZE)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:224:13
+    |
+224 |             assert_eq!(desc & 0b11, 0b01);
+    |             ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/hv-core/src/stage2.rs:112:35
+    |
+112 |         if partition.size == 0 || partition.size % BLOCK_SIZE != 0 {
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `!partition.size.is_multiple_of(BLOCK_SIZE)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:228:13
+    |
+228 |             assert_eq!(out_pa, ipa);
+    |             ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:230:13
+    |
+230 |             assert_eq!((desc >> 6) & 0b11, 0b11);
+    |             ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:232:13
+    |
+232 |             assert_eq!((desc >> 53) & 1, 0);
+    |             ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:234:13
+    |
+234 |             assert_eq!((desc >> 10) & 1, 1);
+    |             ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:236:13
+    |
+236 |             assert_eq!((desc >> 2) & 0xF, 0);
+    |             ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:241:13
+    |
+241 | ...   assert_eq!(Stage2Builder::read_entry(&buf, LEVEL2_OFFSET, i), 0);
+    |       ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:244:13
+    |
+244 | ...   assert_eq!(Stage2Builder::read_entry(&buf, LEVEL2_OFFSET, i), 0);
+    |       ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/stage2.rs:248:7
+    |
+248 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+184 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:259:9
+    |
+259 |         assert_eq!(l1 & 0b11, 0b11);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:262:9
+    |
+262 |         assert_eq!(first_idx, 0x100);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:264:9
+    |
+264 |         assert_eq!(desc & 0x0000_FFFF_FFE0_0000, 0x60000000);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/stage2.rs:267:7
+    |
+267 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+184 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:276:9
+    |
+276 |         assert_eq!((desc >> 6) & 0b11, 0b01); // S2AP = 01 = read-only
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/stage2.rs:279:7
+    |
+279 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+184 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:288:9
+    |
+288 |         assert_eq!((desc >> 53) & 1, 1);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: could not compile `murus-hv-core` (lib) due to 4 previous errors
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/stage2.rs:291:7
+    |
+291 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+184 +     use core::prelude::rust_2024::test;
+    |
+
+error: could not compile `murus-hv-core` (lib) due to 4 previous errors
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:294:9
+    |
+294 |         assert_eq!(
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/stage2.rs:300:7
+    |
+300 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+184 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:307:9
+    |
+307 |         assert_eq!(
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/stage2.rs:313:7
+    |
+313 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+184 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/stage2.rs:321:9
+    |
+321 |         assert_eq!(
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+184 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `derive` in this scope
+  --> crates/hv-core/src/vm.rs:10:3
+   |
+10 | #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+   |   ^^^^^^
+   |
+help: consider importing this attribute macro
+   |
+ 3 + use core::derive;
+   |
+
+error: cannot find attribute `derive` in this scope
+  --> crates/hv-core/src/vm.rs:57:3
+   |
+57 | #[derive(Debug, Clone, Copy)]
+   |   ^^^^^^
+   |
+help: consider importing this attribute macro
+   |
+ 3 + use core::derive;
+   |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/vm.rs:163:7
+    |
+163 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+161 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:165:9
+    |
+165 |         assert_eq!(VmId::Vm0.vmid(), 1);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:166:9
+    |
+166 |         assert_eq!(VmId::Vm1.vmid(), 2);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/vm.rs:169:7
+    |
+169 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+161 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:171:9
+    |
+171 |         assert_eq!(VmId::Vm0.next(), VmId::Vm1);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:172:9
+    |
+172 |         assert_eq!(VmId::Vm1.next(), VmId::Vm0);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find attribute `test` in this scope
+   --> crates/hv-core/src/vm.rs:175:7
+    |
+175 |     #[test]
+    |       ^^^^
+    |
+help: consider importing this attribute macro
+    |
+161 +     use core::prelude::rust_2024::test;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:178:9
+    |
+178 |         assert_eq!(ctx.x[0], 0x50001000);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:179:9
+    |
+179 |         assert_eq!(ctx.pc, 0x50000000);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:180:9
+    |
+180 |         assert_eq!(ctx.sp_el1, 0x50008000);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:182:9
+    |
+182 |         assert_eq!(ctx.pstate & 0xF, 0b0101);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find macro `assert_eq` in this scope
+   --> crates/hv-core/src/vm.rs:183:9
+    |
+183 |         assert_eq!((ctx.pstate >> 7) & 1, 0);
+    |         ^^^^^^^^^
+    |
+help: consider importing this macro
+    |
+161 +     use core::assert_eq;
+    |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:19:14
+   |
+19 |     ctx.pc = mrs!("elr_el2");
+   |              --------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:20:18
+   |
+20 |     ctx.pstate = mrs!("spsr_el2");
+   |                  ---------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:21:18
+   |
+21 |     ctx.sp_el0 = mrs!("sp_el0");
+   |                  -------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:22:18
+   |
+22 |     ctx.sp_el1 = mrs!("sp_el1");
+   |                  -------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:23:19
+   |
+23 |     ctx.elr_el1 = mrs!("elr_el1");
+   |                   --------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:24:20
+   |
+24 |     ctx.spsr_el1 = mrs!("spsr_el1");
+   |                    ---------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:25:21
+   |
+25 |     ctx.sctlr_el1 = mrs!("sctlr_el1");
+   |                     ----------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:26:19
+   |
+26 |     ctx.tcr_el1 = mrs!("tcr_el1");
+   |                   --------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:27:21
+   |
+27 |     ctx.ttbr0_el1 = mrs!("ttbr0_el1");
+   |                     ----------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:28:21
+   |
+28 |     ctx.ttbr1_el1 = mrs!("ttbr1_el1");
+   |                     ----------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:29:20
+   |
+29 |     ctx.mair_el1 = mrs!("mair_el1");
+   |                    ---------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:30:20
+   |
+30 |     ctx.vbar_el1 = mrs!("vbar_el1");
+   |                    ---------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:31:21
+   |
+31 |     ctx.cpacr_el1 = mrs!("cpacr_el1");
+   |                     ----------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:32:21
+   |
+32 |     ctx.mdscr_el1 = mrs!("mdscr_el1");
+   |                     ----------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:33:21
+   |
+33 |     ctx.tpidr_el0 = mrs!("tpidr_el0");
+   |                     ----------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:34:21
+   |
+34 |     ctx.tpidr_el1 = mrs!("tpidr_el1");
+   |                     ----------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:35:23
+   |
+35 |     ctx.tpidrro_el0 = mrs!("tpidrro_el0");
+   |                       ------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:36:24
+   |
+36 |     ctx.cntv_ctl_el0 = mrs!("cntv_ctl_el0");
+   |                        -------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:37:25
+   |
+37 |     ctx.cntv_cval_el0 = mrs!("cntv_cval_el0");
+   |                         --------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:38:25
+   |
+38 |     ctx.cntv_tval_el0 = mrs!("cntv_tval_el0");
+   |                         --------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:15:17
+   |
+15 |                 concat!("mrs {v}, ", $reg),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:39:23
+   |
+39 |     ctx.cntkctl_el1 = mrs!("cntkctl_el1");
+   |                       ------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:49:5
+   |
+49 |     msr!("sp_el0", ctx.sp_el0);
+   |     -------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:50:5
+   |
+50 |     msr!("sp_el1", ctx.sp_el1);
+   |     -------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:51:5
+   |
+51 |     msr!("elr_el1", ctx.elr_el1);
+   |     ---------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:52:5
+   |
+52 |     msr!("spsr_el1", ctx.spsr_el1);
+   |     ------------------------------ in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:53:5
+   |
+53 |     msr!("sctlr_el1", ctx.sctlr_el1);
+   |     -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:54:5
+   |
+54 |     msr!("tcr_el1", ctx.tcr_el1);
+   |     ---------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:55:5
+   |
+55 |     msr!("ttbr0_el1", ctx.ttbr0_el1);
+   |     -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:56:5
+   |
+56 |     msr!("ttbr1_el1", ctx.ttbr1_el1);
+   |     -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:57:5
+   |
+57 |     msr!("mair_el1", ctx.mair_el1);
+   |     ------------------------------ in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:58:5
+   |
+58 |     msr!("vbar_el1", ctx.vbar_el1);
+   |     ------------------------------ in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:59:5
+   |
+59 |     msr!("cpacr_el1", ctx.cpacr_el1);
+   |     -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:60:5
+   |
+60 |     msr!("mdscr_el1", ctx.mdscr_el1);
+   |     -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:61:5
+   |
+61 |     msr!("tpidr_el0", ctx.tpidr_el0);
+   |     -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:62:5
+   |
+62 |     msr!("tpidr_el1", ctx.tpidr_el1);
+   |     -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:63:5
+   |
+63 |     msr!("tpidrro_el0", ctx.tpidrro_el0);
+   |     ------------------------------------ in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:64:5
+   |
+64 |     msr!("cntv_ctl_el0", ctx.cntv_ctl_el0);
+   |     -------------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:65:5
+   |
+65 |     msr!("cntv_cval_el0", ctx.cntv_cval_el0);
+   |     ---------------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:66:5
+   |
+66 |     msr!("cntv_tval_el0", ctx.cntv_tval_el0);
+   |     ---------------------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:67:5
+   |
+67 |     msr!("cntkctl_el1", ctx.cntkctl_el1);
+   |     ------------------------------------ in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:69:5
+   |
+69 |     msr!("elr_el2", ctx.pc);
+   |     ----------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+  --> crates/hv-core/src/arch/sysregs.rs:32:17
+   |
+32 |                 concat!("msr ", $reg, ", {v}"),
+   |                 ^^^^^^
+   |
+  ::: crates/hv-core/src/arch/context.rs:70:5
+   |
+70 |     msr!("spsr_el2", ctx.pstate);
+   |     ---------------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `msr` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+  --> crates/hv-core/src/arch/context.rs:7:1
+   |
+ 7 + use core::concat;
+   |
+
+error: cannot find macro `concat` in this scope
+   --> crates/hv-core/src/arch/sysregs.rs:15:17
+    |
+ 15 |                 concat!("mrs {v}, ", $reg),
+    |                 ^^^^^^
+...
+136 |     mrs!("esr_el2")
+    |     --------------- in this macro invocation
+    |
+    = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+    |
+ 40 + use core::concat;
+    |
+
+error: cannot find macro `concat` in this scope
+   --> crates/hv-core/src/arch/sysregs.rs:15:17
+    |
+ 15 |                 concat!("mrs {v}, ", $reg),
+    |                 ^^^^^^
+...
+144 |     mrs!("elr_el2")
+    |     --------------- in this macro invocation
+    |
+    = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+    |
+ 40 + use core::concat;
+    |
+
+error: cannot find macro `concat` in this scope
+   --> crates/hv-core/src/arch/sysregs.rs:15:17
+    |
+ 15 |                 concat!("mrs {v}, ", $reg),
+    |                 ^^^^^^
+...
+152 |     mrs!("far_el2")
+    |     --------------- in this macro invocation
+    |
+    = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+    |
+ 40 + use core::concat;
+    |
+
+error: cannot find macro `concat` in this scope
+   --> crates/hv-core/src/arch/sysregs.rs:15:17
+    |
+ 15 |                 concat!("mrs {v}, ", $reg),
+    |                 ^^^^^^
+...
+160 |     mrs!("hpfar_el2")
+    |     ----------------- in this macro invocation
+    |
+    = note: this error originates in the macro `mrs` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this macro
+    |
+ 40 + use core::concat;
+    |
+
+error[E0405]: cannot find trait `Default` in this scope
+  --> crates/hv-core/src/scheduler.rs:53:6
+   |
+53 | impl Default for Scheduler {
+   |      ^^^^^^^ not found in this scope
+   |
+help: consider importing this trait
+   |
+ 6 + use core::default::Default;
+   |
+
+error[E0425]: cannot find type `Result` in this scope
+   --> crates/hv-core/src/stage2.rs:105:10
+    |
+105 |     ) -> Result<usize, Stage2Error> {
+    |          ^^^^^^ not found in this scope
+    |
+help: consider importing one of these items
+    |
+ 30 + use core::fmt::Result;
+    |
+ 30 + use core::result::Result;
+    |
+
+error[E0425]: cannot find function, tuple struct or tuple variant `Err` in this scope
+   --> crates/hv-core/src/stage2.rs:107:20
+    |
+107 |             return Err(Stage2Error::BufferTooSmall);
+    |                    ^^^ not found in this scope
+    |
+help: consider importing this tuple variant
+    |
+ 30 + use core::result::Result::Err;
+    |
+
+error[E0425]: cannot find function, tuple struct or tuple variant `Err` in this scope
+   --> crates/hv-core/src/stage2.rs:110:20
+    |
+110 |             return Err(Stage2Error::UnalignedBase);
+    |                    ^^^ not found in this scope
+    |
+help: consider importing this tuple variant
+    |
+ 30 + use core::result::Result::Err;
+    |
+
+error[E0425]: cannot find function, tuple struct or tuple variant `Err` in this scope
+   --> crates/hv-core/src/stage2.rs:113:20
+    |
+113 |             return Err(Stage2Error::UnalignedSize);
+    |                    ^^^ not found in this scope
+    |
+help: consider importing this tuple variant
+    |
+ 30 + use core::result::Result::Err;
+    |
+
+error[E0425]: cannot find function, tuple struct or tuple variant `Err` in this scope
+   --> crates/hv-core/src/stage2.rs:120:20
+    |
+120 |             return Err(Stage2Error::IpaOverflow);
+    |                    ^^^ not found in this scope
+    |
+help: consider importing this tuple variant
+    |
+ 30 + use core::result::Result::Err;
+    |
+
+error[E0425]: cannot find function, tuple struct or tuple variant `Ok` in this scope
+   --> crates/hv-core/src/stage2.rs:145:9
+    |
+145 |         Ok(STAGE2_SIZE)
+    |         ^^ not found in this scope
+    |
+help: consider importing this tuple variant
+    |
+ 30 + use core::result::Result::Ok;
+    |
+
+error: unused import: `super::*`
+  --> crates/hv-core/src/ipc.rs:19:9
+   |
+19 |     use super::*;
+   |         ^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: `#[panic_handler]` function required, but not found
+
+Some errors have detailed explanations: E0405, E0425, E0463.
+For more information about an error, try `rustc --explain E0405`.
+error: could not compile `murus-hv-core` (lib test) due to 136 previous errors
+[G7-clippy] exit=101
+
+==== [00:43:42] G8-geiger / G9-许可合规：本机无工具则记「无法判定」，不得当作通过 ====
+G8-geiger: 工具未安装 → 无法判定
+G9-deny: 工具未安装且仓库无 deny.toml → 无法判定
+
+==== [00:43:42] 摘要（抄进 review/log.md §2） ====
+
+==== [00:45:53] G7 更正重跑（原命令 --all-targets 交叉编译导致伪报）====
+---- G7a-clippy-cross ----
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt)
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+error: manual implementation of `.is_multiple_of()`
+  --> crates/hv-core/src/partition.rs:80:9
+   |
+80 |         self.base % (2 * 1024 * 1024) == 0 && self.size % (2 * 1024 * 1024) == 0
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `self.base.is_multiple_of(2 * 1024 * 1024)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+   = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: manual implementation of `.is_multiple_of()`
+  --> crates/hv-core/src/partition.rs:80:47
+   |
+80 |         self.base % (2 * 1024 * 1024) == 0 && self.size % (2 * 1024 * 1024) == 0
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `self.size.is_multiple_of(2 * 1024 * 1024)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/hv-core/src/stage2.rs:109:12
+    |
+109 |         if partition.base % BLOCK_SIZE != 0 {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `!partition.base.is_multiple_of(BLOCK_SIZE)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/hv-core/src/stage2.rs:112:35
+    |
+112 |         if partition.size == 0 || partition.size % BLOCK_SIZE != 0 {
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `!partition.size.is_multiple_of(BLOCK_SIZE)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: could not compile `murus-hv-core` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+---- G7b-clippy-host ----
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+error: manual implementation of `.is_multiple_of()`
+  --> crates/hv-core/src/partition.rs:80:9
+   |
+80 |         self.base % (2 * 1024 * 1024) == 0 && self.size % (2 * 1024 * 1024) == 0
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `self.base.is_multiple_of(2 * 1024 * 1024)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+   = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: manual implementation of `.is_multiple_of()`
+  --> crates/hv-core/src/partition.rs:80:47
+   |
+80 |         self.base % (2 * 1024 * 1024) == 0 && self.size % (2 * 1024 * 1024) == 0
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `self.size.is_multiple_of(2 * 1024 * 1024)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/hv-core/src/stage2.rs:109:12
+    |
+109 |         if partition.base % BLOCK_SIZE != 0 {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `!partition.base.is_multiple_of(BLOCK_SIZE)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/hv-core/src/stage2.rs:112:35
+    |
+112 |         if partition.size == 0 || partition.size % BLOCK_SIZE != 0 {
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `!partition.size.is_multiple_of(BLOCK_SIZE)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: could not compile `murus-hv-core` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this assertion has a constant value
+   --> crates/hv-core/src/partition.rs:105:9
+    |
+105 |         assert!(GUEST_CODE_OFFSET < 2 * 1024 * 1024);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider moving this into a const block: `const { assert!(..) }`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assertions_on_constants
+    = note: `-D clippy::assertions-on-constants` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::assertions_on_constants)]`
+
+error: this assertion has a constant value
+   --> crates/hv-core/src/partition.rs:106:9
+    |
+106 |         assert!(GUEST_COUNTER_OFFSET < 2 * 1024 * 1024);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider moving this into a const block: `const { assert!(..) }`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assertions_on_constants
+
+error: this assertion has a constant value
+   --> crates/hv-core/src/partition.rs:107:9
+    |
+107 |         assert!(GUEST_IPC_OFFSET < 2 * 1024 * 1024);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider moving this into a const block: `const { assert!(..) }`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assertions_on_constants
+
+error: could not compile `murus-hv-core` (lib test) due to 7 previous errors

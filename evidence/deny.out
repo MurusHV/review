@@ -1,0 +1,42 @@
+2026-11-28 03:19:19 [WARN] unable to find a config path, falling back to default config
+error[rejected]: failed to satisfy license requirements
+  ┌─ path+file:///home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub#murus-guest-stub@0.1.0-synthesized.toml:4:12
+  │
+4 │ license = "Apache-2.0"
+  │            ━━━━━━━━━━
+  │            │
+  │            rejected: license is not explicitly allowed
+  │
+  ├ Apache-2.0 - Apache License 2.0:
+  ├   - OSI approved
+  ├   - FSF Free/Libre
+  ├ murus-guest-stub v0.1.0
+
+error[rejected]: failed to satisfy license requirements
+  ┌─ path+file:///home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core#murus-hv-core@0.1.0-synthesized.toml:4:12
+  │
+4 │ license = "Apache-2.0"
+  │            ━━━━━━━━━━
+  │            │
+  │            rejected: license is not explicitly allowed
+  │
+  ├ Apache-2.0 - Apache License 2.0:
+  ├   - OSI approved
+  ├   - FSF Free/Libre
+  ├ murus-hv-core v0.1.0
+    └── murus-platform-qemu-virt v0.1.0
+
+error[rejected]: failed to satisfy license requirements
+  ┌─ path+file:///home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt#murus-platform-qemu-virt@0.1.0-synthesized.toml:4:12
+  │
+4 │ license = "Apache-2.0"
+  │            ━━━━━━━━━━
+  │            │
+  │            rejected: license is not explicitly allowed
+  │
+  ├ Apache-2.0 - Apache License 2.0:
+  ├   - OSI approved
+  ├   - FSF Free/Libre
+  ├ murus-platform-qemu-virt v0.1.0
+
+advisories ok, bans ok, licenses FAILED, sources ok

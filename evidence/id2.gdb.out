@@ -1,0 +1,12 @@
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x0000000040000000 in ?? ()
+Hardware assisted breakpoint 1 at 0x40000020
+
+Breakpoint 1, 0x0000000040000020 in ?? ()
+0x40000030:	0x0000000000000000	0x0000000000001124
+0x40000040:	0x0000000000000022
+x2             0x0                 0
+x4             0x1124              4388
+x5             0x22                34
+[Inferior 1 (process 1) detached]

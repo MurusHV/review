@@ -1,0 +1,10 @@
+     Removed 24 files, 8.9MiB total
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/murus_hv_core-dcf7dff0d257780f.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libmurus_hv_core-dcf7dff0d257780f.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+    Scanning done
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/Cargo.toml
+error: Found 1 warnings

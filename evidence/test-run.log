@@ -1,0 +1,22 @@
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none
+    Finished `release` profile [optimized] target(s) in 0.05s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2G -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[switch 1] vm=0 counter=0
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=29212
+[hypercall] vm0 LOG 0x50001000
+[switch 3] vm=0 counter=46399
+[switch 4] vm=1 counter=29212
+[switch 5] vm=0 counter=90066
+[switch 6] vm=1 counter=70146
+[switch 7] vm=0 counter=128108
+[switch 8] vm=1 counter=104888
+[switch 9] vm=0 counter=159109
+[switch 10] vm=1 counter=133212
+[switch 11] vm=0 counter=183523
+[switch 12] vm=1 counter=154470
+[Murus] TEST PASS (switches = 12)
