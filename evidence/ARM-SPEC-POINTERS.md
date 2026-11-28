@@ -31,6 +31,8 @@
 | S-8 | **内存访问序表 ＋ D4.2 Programmers' model**（PDF 约 p7130、p7244–7245） | 用于核对 Device 类型与 barrier 的强弱关系（`nGnRnE` 不可重排、`DMB`/`DSB` 的作用域），支撑「SMMU／MMIO 写入序」类结论 | 并发层 RC-22；`log.md` §3 相关行 |
 | S-9 | **D24.10 Generic Timer：`CNTHP_CTL_EL2`／`CNTHP_CVAL_EL2`／`CNTHPS_*`**（PDF 约 p7823、p7832–p7833） | EL2 物理定时器的 ENABLE／IMASK／STATUS 与 CVAL 比较语义；据此判定「首个 1 ms 量子被 ERET 之前的 EL2 串口打印吃掉」以及 `timer.rs` 重装路径 | 交付清单 §1.3 的 C1；并发层 RC-11、RC-20 |
 | S-10 | **D24.10.27 `CNTV_TVAL_EL0`**（含 `CNTVCT_EL0`，PDF 约 p11169） | `TVAL` 是「写入即设定剩余值」的读回型寄存器（`COUNT - CNTVCT`），与 `CVAL` 的绝对值语义不同；用于核对超时分派的到期计算 | 并发层 RC-20；附录 E-3 |
+| S-11 | **D24.2.224 VTCR_EL2 的 `DS, bit [32]`**（PDF p9988 起，取值表跨到 p9989；内部页码 D24-9988／D24-9989） | 该位的前提是 **FEAT_LPA2**（未实现时为 Reserved, RES0）。文档列出的影响只有三项：能否描述 52-bit 输出地址、`T0SZ` 的最小值、Block／Page 描述符 **shareability** 的编码位置与方式；`DS=0`／`DS=1` 的取值表里逐条对比的是 bits[49:48]、bits[9:8]、T0SZ 下限与 TLBI range 格式，**没有任何一条把 MemAttr[3:0] 改成 MAIR 索引**。据此判定第二轮 develop 上新增的 `VTCR_EL2_DS = 1 << 32`（`crates/hv-core/src/arch/sysregs.rs:84-98`）前提是错的，且 Cortex-A72 不实现 FEAT_LPA2（首轮取证 `id2.gdb.out`：`ID_AA64MMFR1_EL1 = 0x0`）⇒ 写入被忽略 | 第二轮 [../findings/20261128-round2-develop-verification.md](../findings/20261128-round2-develop-verification.md) §3.1 与 §4 N-1 |
+| S-12 | **D24.2 `MAIR_EL2, Memory Attribute Indirection Register (EL2)`**（PDF p9336 ＝ 内部页码 D24-9336） | Purpose 段把该寄存器限定为「Long-descriptor 翻译表条目里 AttrIndx 的内存属性编码，**用于 EL2 的 stage 1 翻译**」。本项目 `HCR_EL2.E2H = 0`（判据 `murus/doc/prompt-phase0.md:41` 明写 Type-1 典型），EL2 无 stage 1 翻译 regime ⇒ 新增的 `MAIR_EL2_INIT` 与 `msr mair_el2`（`sysregs.rs:101-108,132`）不参与 stage-2 属性解码，属死配置（首轮 U-4 的同类缺陷复现） | 同上报告 §3.1 第 3 点 |
 
 ## 对「无提取件」的显式声明
 

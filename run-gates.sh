@@ -9,6 +9,13 @@ set -uo pipefail
 WS=/home/nikos/Home/Documents/Hypervisor
 REPO=$WS/murus
 OUT=$WS/review/gates
+# 2026-11-28 14:2x 修正：脚本主体必须一开始就进仓库。此前只有 run() 内部子 shell cd，
+# 导致脚本里所有不走 run() 的裸命令（G5b 循环、G8 geiger、G9a deny）都在 $WS 根执行：
+#   G5b → make: 没有规则可制作目标“test-run”（假 rc=2）
+#   G9a → cargo-deny: the directory .../Hypervisor doesn't contain a Cargo.toml file（假 rc=1）
+#   G8  → rustup 按 $WS 解析工具链得到 default=stable，stable 未装 aarch64-unknown-none → E0463 can't find crate for core（假 rc=1）
+# 这三条都是执行器缺陷，不是被审仓库缺陷，第一轮日志中的对应 rc 一律作废。
+cd "$REPO" || exit 70
 mkdir -p "$OUT"
 COMMIT=$(git -C "$REPO" rev-parse --short HEAD)
 LOG=$OUT/$(date +%Y%m%d)-$COMMIT.log
@@ -71,8 +78,10 @@ say "G8-geiger / G9-许可合规：本机无工具则记「无法判定」，不
 #   所以 G8 的判据取表格里的 x/y，不取退出码。
 export PATH="$HOME/.cargo/bin:$PATH"
 if command -v cargo-geiger >/dev/null; then
+  # 必须显式锁 1.99.1：cargo-geiger 是真二进制（非 rustup shim），不走 rust-toolchain.toml 的目录解析，
+  # 会回落到 default=stable，而 stable 未装 aarch64-unknown-none → 三个 crate 全部 E0463 假红。
   for c in hv-core platform-qemu-virt guest-stub; do
-    CARGO_BUILD_TARGET=aarch64-unknown-none timeout 600 cargo geiger \
+    RUSTUP_TOOLCHAIN=1.99.1 CARGO_BUILD_TARGET=aarch64-unknown-none timeout 600 cargo geiger \
       --manifest-path "$REPO/crates/$c/Cargo.toml" --frozen --output-format GitHubMarkdown -a >>"$LOG" 2>&1
     printf 'G8-geiger[%s] rc=%s（判据取上表 x/y，不取 rc）\n' "$c" "$?" | tee -a "$LOG"
   done
@@ -80,7 +89,7 @@ else
   echo "G8-geiger: 工具未安装 → 无法判定" | tee -a "$LOG"
 fi
 
-say "G9a-cargo-deny（仓库无 deny.toml → licenses 必红：连自家 Apache-2.0 都算「未显式允许」；advisories/bans 因依赖树为空而 ok）"
+say "G9a-cargo-deny（判据：先看仓库有无 deny.toml，再看 rc；rc=1 需区分 advisories/bans/licenses 哪一段红）"
 if command -v cargo-deny >/dev/null; then
   timeout 600 cargo deny check >>"$LOG" 2>&1; echo "G9a-deny rc=$?（4=license 被拒）" | tee -a "$LOG"
 else

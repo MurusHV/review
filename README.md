@@ -1,15 +1,16 @@
-# Murus 首轮 AI review 交付包（`murus/` @ `758a311`）
+# Murus AI review 交付包（首轮 `murus/` @ `758a311` · 第二轮修复核实 @ `1ce91da`）
 
 > 本目录是**独立 git 仓库**，用于把 review 结论与取证产物从分析工作区有序传递到开发机。
-> 它**不是** Murus 源码仓库的一部分，也不含任何对 Murus 代码的改动——整个首轮期间 `murus/` 保持只读（`git status` 0 行、`Cargo.lock` md5 未变）。
+> 它**不是** Murus 源码仓库的一部分，也不含任何对 Murus 代码的改动——两轮期间 `murus/` 均保持只读（首轮：`git status` 0 行、`Cargo.lock` md5 未变；第二轮同样 0 行，仅新增构建产物目录 `target/`，已被其 `.gitignore` 覆盖）。
 
 ## 1. 三分钟读法
 
 1. 先读 [handoff-20261128-milestone.md](handoff-20261128-milestone.md) —— 交付主体：22 条必修动作（§1.1–1.5 的 18 项 ＋ §1.6 的 4 项门禁动作）、AoU 候选、FMEA 候选。
-2. 需知结论怎么来的、误报在哪、规则如何校准 → [log.md](log.md)（§1 独立性声明、§3 全部裁决与取证更正规、§5 每轮统计）。
-3. 逐条证据与原文摘录 → [findings/](findings/) 三份报告（需求 198 行 / 一致性 113 行 / 回归-并发 152 行，共 102 条结论行）。
-4. 复核门禁是否真的跑过 → [gates/20261128-758a311.log](gates/20261128-758a311.log) ＋ [evidence/](evidence/)。
-5. 方法本身（三层维度、提示词模板、取证纪律）→ [method/code-review-strategy.md](method/code-review-strategy.md)。
+2. **若你已按首轮清单改过代码，直接读 [findings/20261128-round2-develop-verification.md](findings/20261128-round2-develop-verification.md)** —— 22 动作逐项核实（已修 15／部分 4／未修 3，合计 22）＋ 5 条新发现（含判据污染 N-1）；结论：首轮 P0 族 H-1 未闭合，因 A2 的改法前提与 Arm 架构手册相反。
+3. 需知结论怎么来的、误报在哪、规则如何校准 → [log.md](log.md)（§1 独立性声明、§3 全部裁决与取证更正规、§5 每轮统计）。
+4. 逐条证据与原文摘录 → [findings/](findings/) 四份报告（需求 198 行 / 一致性 113 行 / 回归-并发 152 行，共 102 条结论行；第二轮核实 115 行）。
+5. 复核门禁是否真的跑过 → [gates/20261128-758a311.log](gates/20261128-758a311.log)（首轮）＋ [gates/20261128-1ce91da.log](gates/20261128-1ce91da.log)（第二轮）＋ [evidence/](evidence/)。
+6. 方法本身（三层维度、提示词模板、取证纪律）→ [method/code-review-strategy.md](method/code-review-strategy.md)。
 
 ## 2. 目录结构
 
@@ -18,9 +19,9 @@
 | `handoff-20261128-milestone.md` | 交付清单（唯一需要排期的文档） | 主会话 |
 | `log.md` | 轮次日志：门禁可跑性、取证更正、人工裁决、每轮统计 | 主会话 |
 | `rules.md` | 检查规则：§3 判据分类、§4 FP 白名单（现 2 条：R-001／R-002） | 人批＋主会话 |
-| `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正（`_template.md` 是模板） | reviewer＋主会话 |
+| `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正；另含第二轮修复核实报告 `20261128-round2-develop-verification.md`（`_template.md` 是模板） | reviewer＋主会话 |
 | `round1/` | 派给三个 reviewer 的任务包（含判据引用与约束），用于复现 review | 主会话 |
-| `gates/` | 前置门（G1–G9）原始日志与退出码 | `run-gates.sh` |
+| `gates/` | 前置门（G1–G9）原始日志与退出码：`20261128-758a311.log`（首轮）、`20261128-1ce91da.log`（第二轮，权威）、`20261128-1ce91da-run1-executor-defect.log`（执行器缺陷版，G5b／G8／G9a 三条 rc 作废，保留以自证，见 `log.md` §3 的 14:27 行） | `run-gates.sh` |
 | `evidence/` | 44 个文件＝**41 件取证产物副本** ＋ `README.md`／`ARM-SPEC-POINTERS.md` 两份说明 ＋ `MANIFEST.sha256`；**不含任何第三方逐字文本** | 见该目录 README |
 | `method/` | review 策略文档快照 ＋ 格式自检脚本 | 快照，非正本 |
 | `run-gates.sh` | 门禁复跑脚本（开发机 CI 的参照实现，非最终形态） | 主会话 |
@@ -33,12 +34,12 @@
 | --- | --- | --- |
 | `../doc/code-review-strategy.md` | `method/code-review-strategy.md` | 快照，正本仍在分析工作区；两者内容以 `MANIFEST.sha256` 固定 |
 | `.firecrawl/rc/<file>`、`../.firecrawl/rc/<file>` | `evidence/<file>` | 取证产物副本，逐文件映射见 `evidence/MANIFEST.sha256` 尾部「路径映射」段 |
-| `murus/crates/...`、`murus/doc/...`、`NOTES.md` | **不在本仓库内** | 指 Murus 仓库工作树（被审 commit `758a311`）。建议把本仓库 clone 到与 `murus` 同级目录，判据与代码锚点即可按 `../murus/...` 打开 |
+| `murus/crates/...`、`murus/doc/...`、`NOTES.md` | **不在本仓库内** | 指 Murus 仓库工作树（首轮被审 commit `758a311`，第二轮被审 commit `1ce91da`，均在 develop）。建议把本仓库 clone 到与 `murus` 同级目录，判据与代码锚点即可按 `../murus/...` 打开 |
 
 ## 4. 完整性校验
 
 ```sh
-sha256sum -c evidence/MANIFEST.sha256      # 45 项副本全部通过；573,583 B ＝ 560.1 KiB
+sha256sum -c evidence/MANIFEST.sha256      # 45 项副本全部通过；575,194 B ＝ 561.7 KiB（第二轮新增 S-11／S-12 后重算，测于 2026-11-28 14:29）
 ```
 
 口径：45 项 ＝ `evidence/` 43 项（41 件取证产物 ＋ 2 份说明文档）＋ `method/` 2 项；`MANIFEST.sha256` 自身不计入，因此 `evidence/` 磁盘上实为 44 个文件。

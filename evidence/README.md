@@ -3,7 +3,7 @@
 这些文件原先散在分析工作区的 `.firecrawl/rc/`（不在任何 git 仓库内，会话结束即可能丢失）。本目录是它们的**交付副本**，逐文件的仓库内路径 ← 原始路径映射见 [MANIFEST.sha256](MANIFEST.sha256) 尾部。
 
 ```sh
-# 在仓库根校验（45 项 ＝ evidence/ 43 项〔41 件产物 ＋ 2 份说明〕 ＋ method/ 2 项；573,583 B ＝ 560.1 KiB；本 MANIFEST 自身不计入）
+# 在仓库根校验（45 项 ＝ evidence/ 43 项〔41 件产物 ＋ 2 份说明〕 ＋ method/ 2 项；575,194 B ＝ 561.7 KiB，测于 2026-11-28 14:29；本 MANIFEST 自身不计入）
 sha256sum -c evidence/MANIFEST.sha256
 ```
 
@@ -12,7 +12,7 @@ sha256sum -c evidence/MANIFEST.sha256
 | 文件 | 是什么 | 对应结论 |
 | --- | --- | --- |
 | `run1.out` … `run5.out`、`test-run.log`、`test-run-int.log` | `make test-run` 五次复跑的 stdout 与字节数（用于否证「输出不确定」） | 回归层致命路径项 |
-| [ARM-SPEC-POINTERS.md](ARM-SPEC-POINTERS.md) | **DDI 0487 条文引用点清单**：10 处引用（S-1～S-10），每条给「章节号＋表号＋PDF 页码＋本工作区自己的结论表述」。原先随产物入库的 10 个逐字提取件已于 2026-11-28 11:55 移除，不入本仓库、不入 git 历史 | **H-1**（P0，S-2＋S-3）、VTCR 位段（S-1）、S2AP（S-4）、break-before-make（S-5）、异常返回与序（S-6／S-7／S-8）、定时器（S-9／S-10） |
+| [ARM-SPEC-POINTERS.md](ARM-SPEC-POINTERS.md) | **DDI 0487 条文引用点清单**：12 处引用（S-1～S-10 为首轮，S-11／S-12 为第二轮新增），每条给「章节号＋表号＋PDF 页码＋本工作区自己的结论表述」。原先随产物入库的 10 个逐字提取件已于 2026-11-28 11:55 移除，不入本仓库、不入 git 历史 | **H-1**（P0，S-2＋S-3）、VTCR 位段（S-1）、S2AP（S-4）、break-before-make（S-5）、异常返回与序（S-6／S-7／S-8）、定时器（S-9／S-10） |
 | `sp2.out` | 一次 `make test-run` 的 stdout：**12 次切换全程 `counter=0`**，与 `test-run.log`／`run*.out` 中 counter 有值的输出不同，属同批实验的另一变体。文件内未标注当时的实验参数——**要复现请以 `run-gates.sh` ＋ `test-run.log` 为准，别拿本文件当基线** | 需求层第 26／29 行、一致性层 S-4、并发层 RC-10（「两个 VM 计数器均增长」判不满足那一族） |
 | `id2.gdb.out`、`id2.s` | QEMU Cortex-A72 的 ID 寄存器实读（`id_aa64mmfr0/1_el1`、`id_aa64pfr0_el1`）：`.s` 是探针源码，`.out` 是 gdb 读回的值的会话记录 | 「实现定义行为不能按 TRM 默认值假定」类结论 |
 | `murus.dis.txt`、`murus.text.asm` | 被审产物 `.text` 反汇编（`.text` 段 0 条 FP/SIMD 指令的原始依据） | fp-audit 门禁、R-002 相关 |
