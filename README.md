@@ -66,7 +66,7 @@ sha256sum -c evidence/MANIFEST.sha256      # 45 项副本全部通过；575,194 
 | --- | --- | --- |
 | Arm 逐字条文 | 已排除：10 个 DDI 0487 提取件不在工作树也不在历史（`git rev-list --objects --all` 无该 10 个文件名） | 需要原文时按 `evidence/ARM-SPEC-POINTERS.md` 的表号＋页码在本地对自有 PDF 重新提取 |
 | 版权声明原文引用 | `evidence/ARM-SPEC-POINTERS.md` 序言 3 行（约 40 词，作为排除依据的出处） | 公开前建议改为转述；这是本仓库现存的唯一第三方逐字文本 |
-| 绝对路径／用户标识 | 20 个入库文件含 `/home/nikos`，合计 105 处 | `git filter-repo --replace-text`（表达式 `/home/nikos==>~`），或直接向开发机交付 bundle |
+| 绝对路径／用户标识 | **23 个入库文件含 `/home/nikos`，合计 166 处**（第二轮核实后实测，2026-11-28 14:37；首轮 12:05 记录的 20 文件／105 处已因新增 findings 与两份门禁日志而过期） | `git filter-repo --replace-text`（表达式 `/home/nikos==>~`），或直接向开发机交付 bundle |
 | 本仓库自身许可 | 无 `LICENSE` 文件 | 公开前需声明（评审文档常用 CC-BY-4.0；注意与 Murus 的 Apache-2.0 分开） |
 
 历史清洗记录：提交号 `f2bb88d` → `dbb59b1`（旧号作废），标签 `review-20261128-round1` 指向 `dbb59b1`。完整过程见 `log.md` §3 同日 12:05 行。
