@@ -3,7 +3,7 @@
 这些文件原先散在分析工作区的 `.firecrawl/rc/`（不在任何 git 仓库内，会话结束即可能丢失）。本目录是它们的**交付副本**，逐文件的仓库内路径 ← 原始路径映射见 [MANIFEST.sha256](MANIFEST.sha256) 尾部。
 
 ```sh
-# 在仓库根校验（45 项 ＝ evidence/ 43 项〔41 件产物 ＋ 2 份说明〕 ＋ method/ 2 项；575,194 B ＝ 561.7 KiB，测于 2026-11-28 14:29；本 MANIFEST 自身不计入）
+# 在仓库根校验（60 项 ＝ evidence/ 58 项〔56 件产物 ＋ 2 份说明〕 ＋ method/ 2 项；588,333 B ＝ 574.5 KiB，测于 2026-11-30 10:20；本 MANIFEST 自身不计入）
 sha256sum -c evidence/MANIFEST.sha256
 ```
 
@@ -12,12 +12,15 @@ sha256sum -c evidence/MANIFEST.sha256
 | 文件 | 是什么 | 对应结论 |
 | --- | --- | --- |
 | `run1.out` … `run5.out`、`test-run.log`、`test-run-int.log` | `make test-run` 五次复跑的 stdout 与字节数（用于否证「输出不确定」） | 回归层致命路径项 |
-| [ARM-SPEC-POINTERS.md](ARM-SPEC-POINTERS.md) | **DDI 0487 条文引用点清单**：12 处引用（S-1～S-10 为首轮，S-11／S-12 为第二轮新增），每条给「章节号＋表号＋PDF 页码＋本工作区自己的结论表述」。原先随产物入库的 10 个逐字提取件已于 2026-11-28 11:55 移除，不入本仓库、不入 git 历史 | **H-1**（P0，S-2＋S-3）、VTCR 位段（S-1）、S2AP（S-4）、break-before-make（S-5）、异常返回与序（S-6／S-7／S-8）、定时器（S-9／S-10） |
+| [ARM-SPEC-POINTERS.md](ARM-SPEC-POINTERS.md) | **DDI 0487 条文引用点清单**：14 处引用（S-1～S-10 为首轮，S-11／S-12 为第二轮新增，**S-13／S-14 为第三轮新增**），每条给「章节号＋表号＋PDF 页码＋本工作区自己的结论表述」。原先随产物入库的 10 个逐字提取件已于 2026-11-28 11:55 移除，不入本仓库、不入 git 历史 | **H-1**（P0，S-2＋S-3）、VTCR 位段（S-1）、S2AP（S-4）、break-before-make（S-5）、异常返回与序（S-6／S-7／S-8）、定时器（S-9／S-10）、`ESR_EL2.EC` 取值（S-13）、`DFSC` 翻译故障级别（S-14） |
 | `sp2.out` | 一次 `make test-run` 的 stdout：**12 次切换全程 `counter=0`**，与 `test-run.log`／`run*.out` 中 counter 有值的输出不同，属同批实验的另一变体。文件内未标注当时的实验参数——**要复现请以 `run-gates.sh` ＋ `test-run.log` 为准，别拿本文件当基线** | 需求层第 26／29 行、一致性层 S-4、并发层 RC-10（「两个 VM 计数器均增长」判不满足那一族） |
 | `id2.gdb.out`、`id2.s` | QEMU Cortex-A72 的 ID 寄存器实读（`id_aa64mmfr0/1_el1`、`id_aa64pfr0_el1`）：`.s` 是探针源码，`.out` 是 gdb 读回的值的会话记录 | 「实现定义行为不能按 TRM 默认值假定」类结论 |
 | `murus.dis.txt`、`murus.text.asm` | 被审产物 `.text` 反汇编（`.text` 段 0 条 FP/SIMD 指令的原始依据） | fp-audit 门禁、R-002 相关 |
 | `sh.s`、`sh1.elf`、`sh42.elf`、`sh-test/` | semihosting `SYS_EXIT_EXTENDED` 退出码最小复现（AOU-008 结论的证据） | 一致性层第 31 行 |
 | `inj_hvc2.gdb`、`inj_hvc2.out`、`y_1.gdb`、`y_3.gdb`、`el1inj.out`、`gdb3.out`、`gdbint.qemu.out` | 故障注入会话（`hvc #2`、非 EL2 启动等）脚本与输出 | 异常路由与致命路径项 |
+| `r3_inj_late.gdb`、`r3_inj_late_{1,2,3}.{out,gdblog}`、`r3_inj_early.{gdb,out}`、`r3_inj_control.{gdb,out,gdblog}` | **第三轮运行时故障注入（G10）**：`hbreak *0x5000000c` ＋ `ignore 1 12` ＋ `set $x19 = 0x10000000` 使 guest 首次存写落在未映射 IPA，造成 stage-2 translation fault；`.gdb`＝脚本、`.out`＝QEMU stdout、`.gdblog`＝gdb 会话记录。**对照组** `r3_inj_control.*` 同样 13 次命中但不改寄存器 | findings §3.1（**N-6**：致命事件仍 `TEST PASS` ＋ `exit(0)`）、§3.2（**N-7**：后继 VM 首量子 counter 零增长，三例复现 ＋ 对照组排除调试器干扰）、§3.3（**N-8**：`switches = 13` 而非 12） |
+| `r3_ci_assert_extract.sh`、`r3_ci_assert_local.sh` | 从 `murus/.github/workflows/ci.yml:73-109` 原文抽取的 CI 输出断言（前者路径为仓库口径，后者把日志路径改成本地 `./test-run.log`），用于在**不改 `murus/` 的前提下**复跑 CI 那段脚本 | findings §3.1 第 3 点：三例注入被「counter 严格递增」**意外**拦下，而失败关键字 grep 命中 **0** ⇒ N-6 的假绿成立；同时证明拦的是 N-7 不是 VM 终止 |
+| `r3_tally.sh` | 汇总数复算脚本（CAL-06 的落成物）：从 `findings/20261130-round3-develop-verification.md` 的 §2／§2.1／§4 三张表判定列统计，并与 §1 的 8 个期望值逐条对照 | 该报告 §1 的全部汇总数字；以及 §7 CAL-06 记录的两个探针坑（`awk -v` 降级 `\|`、全文匹配越界到其他小节） |
 | `geiger-aarch/*.md`、`geiger-aarch/*.err` | `cargo geiger` 在 `CARGO_BUILD_TARGET=aarch64-unknown-none` 下的真实报告 | **U-1** 闭合、F2／F4 |
 | `geiger.out` | **host 对照组**：不带 target 时的假绿输出（`0/15`、`0/290`） | F2 的陷阱证据，别单独看它 |
 | `deny.out`、`reuse-lint.out`、`lock-before.txt` | `cargo deny check`（rc=4）、`reuse lint`（rc=1）原始输出与 `Cargo.lock` 校验值 | **U-2** 闭合、F1／F3 |

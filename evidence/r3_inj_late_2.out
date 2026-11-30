@@ -1,0 +1,18 @@
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=0
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=5843
+[switch 3] vm=0 counter=3
+[switch 4] vm=1 counter=180419
+[switch 5] vm=0 counter=11
+[switch 6] vm=1 counter=371489
+[Murus] guest fault vm0 ec=0x24 esr=0x93d48005 elr=0x5000000c far=0x10000000 hpfar=0x100000
+[switch 7] vm=0 counter=12
+[switch 8] vm=1 counter=371489
+[switch 10] vm=1 counter=531811
+[switch 12] vm=1 counter=688033
+[Murus] TEST PASS (switches = 13)
+QEMU_RC=0

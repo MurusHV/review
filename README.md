@@ -1,15 +1,17 @@
-# Murus AI review 交付包（首轮 `murus/` @ `758a311` · 第二轮修复核实 @ `1ce91da`）
+# Murus AI review 交付包（首轮 `murus/` @ `758a311` · 第二轮核实 @ `1ce91da` · 第三轮核实 @ `2214a47`）
 
 > 本目录是**独立 git 仓库**，用于把 review 结论与取证产物从分析工作区有序传递到开发机。
-> 它**不是** Murus 源码仓库的一部分，也不含任何对 Murus 代码的改动——两轮期间 `murus/` 均保持只读（首轮：`git status` 0 行、`Cargo.lock` md5 未变；第二轮同样 0 行，仅新增构建产物目录 `target/`，已被其 `.gitignore` 覆盖）。
+> 它**不是** Murus 源码仓库的一部分，也不含任何对 Murus 代码的改动——三轮期间 `murus/` 均保持只读（首轮：`git status` 0 行、`Cargo.lock` md5 未变；第二轮同样 0 行，仅新增构建产物目录 `target/`，已被其 `.gitignore` 覆盖；第三轮实测 `git status --porcelain -uall` 与 `git diff HEAD` 均 **0 行**，跟踪文件 58 个）。
 
 ## 1. 三分钟读法
 
 1. 先读 [handoff-20261128-milestone.md](handoff-20261128-milestone.md) —— 交付主体：22 条必修动作（§1.1–1.5 的 18 项 ＋ §1.6 的 4 项门禁动作）、AoU 候选、FMEA 候选。
-2. **若你已按首轮清单改过代码，直接读 [handoff-20261128-round2.md](handoff-20261128-round2.md)** —— 第二轮施工顺序（6 步，含每步落点与闭合判据）；其判定依据与逐项证据在 [findings/20261128-round2-develop-verification.md](findings/20261128-round2-develop-verification.md)（已修 15／部分 4／未修 3，合计 22）＋ 5 条新发现（含判据污染 N-1）；结论：首轮 P0 族 H-1 未闭合，因 A2 的改法前提与 Arm 架构手册相反。
+2. **若你已按上轮清单改过代码，直接读最新一轮的 handoff**：
+   - 第三轮（**当前**）→ [handoff-20261130-round3.md](handoff-20261130-round3.md)：针对 develop @ 2214a47 的 6 步新施工顺序；闭合判据已改成**反向注入形式**（「改掉另一侧时必有一处失败，且不改时全绿」）；判定依据与逐项证据在 [findings/20261130-round3-develop-verification.md](findings/20261130-round3-develop-verification.md)（六步：已修 4／部分 1／未修 1；16 个开口项：已修 12／部分 1／未修 3；新增 N-6～N-11，含两条 P1）。结论：首轮 P0 族 H-1 **已闭合**；本轮两条 P1 都出在修复本身引入的新路径（致命事件对 CI 隐形、故障切换不重载定时器）。
+   - 第二轮 → [handoff-20261128-round2.md](handoff-20261128-round2.md)：6 步串行（判据→A2→deny→CI→A3→C2）；证据在 [findings/20261128-round2-develop-verification.md](findings/20261128-round2-develop-verification.md)（已修 15／部分 4／未修 3，合计 22）＋ 5 条新发现（含判据污染 N-1）。
 3. 需知结论怎么来的、误报在哪、规则如何校准 → [log.md](log.md)（§1 独立性声明、§3 全部裁决与取证更正规、§5 每轮统计）。
-4. 逐条证据与原文摘录 → [findings/](findings/) 四份报告（需求 198 行 / 一致性 113 行 / 回归-并发 152 行，共 102 条结论行；第二轮核实 115 行）。
-5. 复核门禁是否真的跑过 → [gates/20261128-758a311.log](gates/20261128-758a311.log)（首轮）＋ [gates/20261128-1ce91da.log](gates/20261128-1ce91da.log)（第二轮）＋ [evidence/](evidence/)。
+4. 逐条证据与原文摘录 → [findings/](findings/) 五份报告（需求 198 行 / 一致性 113 行 / 回归-并发 152 行，共 102 条结论行；第二轮核实 115 行；第三轮核实见该目录）。
+5. 复核门禁是否真的跑过 → [gates/20261128-758a311.log](gates/20261128-758a311.log)（首轮）＋ [gates/20261128-1ce91da.log](gates/20261128-1ce91da.log)（第二轮）＋ [gates/20261130-2214a47.log](gates/20261130-2214a47.log)（第三轮，**首次全绿**）＋ [evidence/](evidence/)。第三轮另有运行时故障注入产物 `evidence/r3_inj_*`（含对照组）与汇总复算脚本 `evidence/r3_tally.sh`。
 6. 方法本身（三层维度、提示词模板、取证纪律）→ [method/code-review-strategy.md](method/code-review-strategy.md)。
 
 ## 2. 目录结构
@@ -17,13 +19,14 @@
 | 路径 | 内容 | 谁写的 |
 | --- | --- | --- |
 | `handoff-20261128-milestone.md` | 首轮交付清单（22 个动作的来源） | 主会话 |
-| `handoff-20261128-round2.md` | **第二轮施工顺序**：6 步串行（判据→A2→deny→CI→A3→C2）＋不排期项＋每步闭合判据与复验命令 | 主会话 |
+| `handoff-20261128-round2.md` | 第二轮施工顺序：6 步串行（判据→A2→deny→CI→A3→C2）＋不排期项＋每步闭合判据与复验命令 | 主会话 |
+| `handoff-20261130-round3.md` | **第三轮施工顺序**：6 步串行（门禁可见性→量子重装→`-m` 单源→选择与计数解耦→AoU 措辞→CI 注释）；本轮起**闭合判据一律写成反向注入形式** | 主会话 |
 | `log.md` | 轮次日志：门禁可跑性、取证更正、人工裁决、每轮统计 | 主会话 |
 | `rules.md` | 检查规则：§3 判据分类、§4 FP 白名单（现 2 条：R-001／R-002） | 人批＋主会话 |
-| `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正；另含第二轮修复核实报告 `20261128-round2-develop-verification.md`（`_template.md` 是模板） | reviewer＋主会话 |
+| `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正；另含第二轮核实 `20261128-round2-develop-verification.md` 与第三轮核实 `20261130-round3-develop-verification.md`（`_template.md` 是模板） | reviewer＋主会话 |
 | `round1/` | 派给三个 reviewer 的任务包（含判据引用与约束），用于复现 review | 主会话 |
-| `gates/` | 前置门（G1–G9）原始日志与退出码：`20261128-758a311.log`（首轮）、`20261128-1ce91da.log`（第二轮，权威）、`20261128-1ce91da-run1-executor-defect.log`（执行器缺陷版，G5b／G8／G9a 三条 rc 作废，保留以自证，见 `log.md` §3 的 14:27 行） | `run-gates.sh` |
-| `evidence/` | 44 个文件＝**41 件取证产物副本** ＋ `README.md`／`ARM-SPEC-POINTERS.md` 两份说明 ＋ `MANIFEST.sha256`；**不含任何第三方逐字文本** | 见该目录 README |
+| `gates/` | 前置门（G1–G9）原始日志与退出码：`20261128-758a311.log`（首轮）、`20261128-1ce91da.log`（第二轮）、`20261130-2214a47.log`（第三轮，首次全绿）、`20261128-1ce91da-run1-executor-defect.log`（执行器缺陷版，G5b／G8／G9a 三条 rc 作废，保留以自证，见 `log.md` §3 的 14:27 行）。**注**：第三轮的 G10 故障注入不在 `run-gates.sh` 里（本轮只在本工作区手动跑），其产物存 `evidence/r3_inj_*` 而非本目录 | `run-gates.sh`（G10 除外） |
+| `evidence/` | 59 个文件＝**56 件取证产物副本**（含第三轮 15 件 `r3_*`）＋ `README.md`／`ARM-SPEC-POINTERS.md` 两份说明 ＋ `MANIFEST.sha256`；**不含任何第三方逐字文本** | 见该目录 README |
 | `method/` | review 策略文档快照 ＋ 格式自检脚本 | 快照，非正本 |
 | `run-gates.sh` | 门禁复跑脚本（开发机 CI 的参照实现，非最终形态） | 主会话 |
 
@@ -35,15 +38,15 @@
 | --- | --- | --- |
 | `../doc/code-review-strategy.md` | `method/code-review-strategy.md` | 快照，正本仍在分析工作区；两者内容以 `MANIFEST.sha256` 固定 |
 | `.firecrawl/rc/<file>`、`../.firecrawl/rc/<file>` | `evidence/<file>` | 取证产物副本，逐文件映射见 `evidence/MANIFEST.sha256` 尾部「路径映射」段 |
-| `murus/crates/...`、`murus/doc/...`、`NOTES.md` | **不在本仓库内** | 指 Murus 仓库工作树（首轮被审 commit `758a311`，第二轮被审 commit `1ce91da`，均在 develop）。建议把本仓库 clone 到与 `murus` 同级目录，判据与代码锚点即可按 `../murus/...` 打开 |
+| `murus/crates/...`、`murus/doc/...`、`NOTES.md` | **不在本仓库内** | 指 Murus 仓库工作树（首轮被审 commit `758a311`，第二轮 `1ce91da`，第三轮 `2214a47`，均在 develop）。建议把本仓库 clone 到与 `murus` 同级目录，判据与代码锚点即可按 `../murus/...` 打开 |
 
 ## 4. 完整性校验
 
 ```sh
-sha256sum -c evidence/MANIFEST.sha256      # 45 项副本全部通过；575,194 B ＝ 561.7 KiB（第二轮新增 S-11／S-12 后重算，测于 2026-11-28 14:29）
+sha256sum -c evidence/MANIFEST.sha256      # 60 项副本全部通过；588,333 B ＝ 574.5 KiB（第三轮新增 15 件 r3_* 后重算，测于 2026-11-30 10:20）
 ```
 
-口径：45 项 ＝ `evidence/` 43 项（41 件取证产物 ＋ 2 份说明文档）＋ `method/` 2 项；`MANIFEST.sha256` 自身不计入，因此 `evidence/` 磁盘上实为 44 个文件。
+口径：60 项 ＝ `evidence/` 58 项（56 件取证产物 ＋ 2 份说明文档）＋ `method/` 2 项；`MANIFEST.sha256` 自身不计入，因此 `evidence/` 磁盘上实为 59 个文件。
 
 校验只证明「副本与分析工作区原件一致」，**不证明原件正确**：产物采集与报告撰写发生在同一会话，独立性限制见 `log.md` §1 的声明。要真正独立复核，需在开发机重跑 `run-gates.sh` 并另起一次 review。
 
@@ -67,7 +70,7 @@ sha256sum -c evidence/MANIFEST.sha256      # 45 项副本全部通过；575,194 
 | --- | --- | --- |
 | Arm 逐字条文 | 已排除：10 个 DDI 0487 提取件不在工作树也不在历史（`git rev-list --objects --all` 无该 10 个文件名） | 需要原文时按 `evidence/ARM-SPEC-POINTERS.md` 的表号＋页码在本地对自有 PDF 重新提取 |
 | 版权声明原文引用 | `evidence/ARM-SPEC-POINTERS.md` 序言 3 行（约 40 词，作为排除依据的出处） | 公开前建议改为转述；这是本仓库现存的唯一第三方逐字文本 |
-| 绝对路径／用户标识 | **23 个入库文件含 `/home/nikos`，合计 166 处**（第二轮核实后实测，2026-11-28 14:37；首轮 12:05 记录的 20 文件／105 处已因新增 findings 与两份门禁日志而过期） | `git filter-repo --replace-text`（表达式 `/home/nikos==>~`），或直接向开发机交付 bundle |
+| 绝对路径／用户标识 | **26 个入库文件含 `/home/nikos`，合计 244 处**（第三轮核实后实测，2026-11-30 10:28；第二轮 14:37 记录的 23 文件／166 处已因本轮新增报告与门禁日志而过期） | `git filter-repo --replace-text`（表达式 `/home/nikos==>~`），或直接向开发机交付 bundle |
 | 本仓库自身许可 | 无 `LICENSE` 文件 | 公开前需声明（评审文档常用 CC-BY-4.0；注意与 Murus 的 Apache-2.0 分开） |
 
 历史清洗记录：提交号 `f2bb88d` → `dbb59b1`（旧号作废），标签 `review-20261128-round1` 指向 `dbb59b1`。完整过程见 `log.md` §3 同日 12:05 行。

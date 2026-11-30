@@ -1,0 +1,6 @@
+0x0000000040080000 in _start ()
+Hardware assisted breakpoint 1 at 0x5000000c
+
+Breakpoint 1, 0x000000005000000c in ?? ()
+=== CONTROL hit13 x19=0x50001000
+[Inferior 1 (process 1) exited normally]
