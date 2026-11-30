@@ -7,8 +7,9 @@
 # 2026-11-30 10:20 变更（第三轮核实 develop @ 2214a47）：新增 15 件 r3_* 本轮产物（故障注入脚本／stdout／gdb 会话记录、
 #   CI 断言抽取件、汇总复算脚本 r3_tally.sh），并更新 ARM-SPEC-POINTERS.md（S-13／S-14）与 evidence/README.md 的哈希。
 #   清单由 45 项增至 60 项（evidence/ 58 ＋ method/ 2），体积 588,333 B。
+# 2026-11-30 14:48 变更（第三轮·答疑期 F4 定案）：新增 2 件 —— evidence/r3_unsafe_density.py（落点／密度探针 v2，含反向注入自检结论）与 evidence/r3_unsafe_geiger_gap.md（计数源可信度对比，含 56 行落点清单种子）。同步更新 evidence/README.md、README.md 的计数与本文哈希；项数 60 → 62。
 5d43b0a76c827a9304b199c2219b79cf6bc5973c3dd1f1e37f2a0871b1216b05  evidence/ARM-SPEC-POINTERS.md
-201ef7433a1f41f83e4eb20ed6a51f55ad106b3e950bee44ff711d33a53a63da  evidence/README.md
+0095d7ab417d0dcbcad055acbfb974150f2fea64252299fc08c080d2dc9e63f8  evidence/README.md
 ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
 2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/el1inj.out
@@ -44,6 +45,8 @@ b8ed68f33b8deea0e80e7fb501a80be981d45dfb1f9137fc40270b19c41ea724  evidence/id2.g
 35764ab4ea1ed80b1a4c80ff83eb11ed6f287fef19262cc835056575c3a98e96  evidence/r3_inj_late_3.gdblog
 6a1f113b932857e9fd6b8a95f4e096e90a1b36463b25fc722c14562ef948a6bf  evidence/r3_inj_late_3.out
 79606fd31aa6904d893f92280a32706e6159564f1f2a8adb670debba09a122e4  evidence/r3_tally.sh
+e501cdcdbdf0a114c880719bc080f65b7ca9fbdf5d12906fe962cd3c9962d58d  evidence/r3_unsafe_density.py
+3c14eedae55e21231bebae3b6839d594c147d3dd1d013a0b069f2a04340fb3c6  evidence/r3_unsafe_geiger_gap.md
 d0ecebce2a5d3b42020b34c920cf5ff7ad491d99038a2e9307533b83aff27ced  evidence/reuse-lint.out
 4c1e52a8fb5afa2c37c25c28ccccdc94775122a478385c6370efca209605187f  evidence/run1.out
 fec7d7d2733ec75dea9bc09d2e8761103bb6fa5acb5747c84317633931fa836d  evidence/run2.out

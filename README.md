@@ -26,7 +26,7 @@
 | `findings/` | 三层 reviewer 报告原文＋主会话交叉核对与更正；另含第二轮核实 `20261128-round2-develop-verification.md` 与第三轮核实 `20261130-round3-develop-verification.md`（`_template.md` 是模板） | reviewer＋主会话 |
 | `round1/` | 派给三个 reviewer 的任务包（含判据引用与约束），用于复现 review | 主会话 |
 | `gates/` | 前置门（G1–G9）原始日志与退出码：`20261128-758a311.log`（首轮）、`20261128-1ce91da.log`（第二轮）、`20261130-2214a47.log`（第三轮，首次全绿）、`20261128-1ce91da-run1-executor-defect.log`（执行器缺陷版，G5b／G8／G9a 三条 rc 作废，保留以自证，见 `log.md` §3 的 14:27 行）。**注**：第三轮的 G10 故障注入不在 `run-gates.sh` 里（本轮只在本工作区手动跑），其产物存 `evidence/r3_inj_*` 而非本目录 | `run-gates.sh`（G10 除外） |
-| `evidence/` | 59 个文件＝**56 件取证产物副本**（含第三轮 15 件 `r3_*`）＋ `README.md`／`ARM-SPEC-POINTERS.md` 两份说明 ＋ `MANIFEST.sha256`；**不含任何第三方逐字文本** | 见该目录 README |
+| `evidence/` | 61 个文件＝**58 件取证产物副本**（含第三轮 17 件 `r3_*`，其中 2 件为答疑期 F4 定案新增）＋ `README.md`／`ARM-SPEC-POINTERS.md` 两份说明 ＋ `MANIFEST.sha256`；**不含任何第三方逐字文本** | 见该目录 README |
 | `method/` | review 策略文档快照 ＋ 格式自检脚本 | 快照，非正本 |
 | `run-gates.sh` | 门禁复跑脚本（开发机 CI 的参照实现，非最终形态） | 主会话 |
 
@@ -43,10 +43,10 @@
 ## 4. 完整性校验
 
 ```sh
-sha256sum -c evidence/MANIFEST.sha256      # 60 项副本全部通过；588,333 B ＝ 574.5 KiB（第三轮新增 15 件 r3_* 后重算，测于 2026-11-30 10:20）
+sha256sum -c evidence/MANIFEST.sha256      # 62 项副本全部通过；612,760 B ＝ 598.4 KiB（答疑期 F4 定案新增 2 件 r3_* 后重算，测于 2026-11-30 14:48）
 ```
 
-口径：60 项 ＝ `evidence/` 58 项（56 件取证产物 ＋ 2 份说明文档）＋ `method/` 2 项；`MANIFEST.sha256` 自身不计入，因此 `evidence/` 磁盘上实为 59 个文件。
+口径：62 项 ＝ `evidence/` 60 项（58 件取证产物 ＋ 2 份说明文档）＋ `method/` 2 项；`MANIFEST.sha256` 自身不计入，因此 `evidence/` 磁盘上实为 61 个文件。
 
 校验只证明「副本与分析工作区原件一致」，**不证明原件正确**：产物采集与报告撰写发生在同一会话，独立性限制见 `log.md` §1 的声明。要真正独立复核，需在开发机重跑 `run-gates.sh` 并另起一次 review。
 
@@ -70,7 +70,7 @@ sha256sum -c evidence/MANIFEST.sha256      # 60 项副本全部通过；588,333 
 | --- | --- | --- |
 | Arm 逐字条文 | 已排除：10 个 DDI 0487 提取件不在工作树也不在历史（`git rev-list --objects --all` 无该 10 个文件名） | 需要原文时按 `evidence/ARM-SPEC-POINTERS.md` 的表号＋页码在本地对自有 PDF 重新提取 |
 | 版权声明原文引用 | `evidence/ARM-SPEC-POINTERS.md` 序言 3 行（约 40 词，作为排除依据的出处） | 公开前建议改为转述；这是本仓库现存的唯一第三方逐字文本 |
-| 绝对路径／用户标识 | **26 个入库文件含 `/home/nikos`，合计 244 处**（第三轮核实后实测，2026-11-30 10:28；第二轮 14:37 记录的 23 文件／166 处已因本轮新增报告与门禁日志而过期） | `git filter-repo --replace-text`（表达式 `/home/nikos==>~`），或直接向开发机交付 bundle |
+| 绝对路径／用户标识 | **26 个入库文件含 `/home/nikos`，合计 246 处**（2026-11-30 14:48 实测；10:28 记录的 244 处已在提交 `35c2ffc`（第三轮交付定稿）时涨为 246，**244 口径自 log.md 取证更正 19 行起作废**；第二轮 14:37 的 23 文件／166 处同样过期。本次 F4 定案新增的两件取证实测 **0 命中**） | `git filter-repo --replace-text`（表达式 `/home/nikos==>~`），或直接向开发机交付 bundle |
 | 本仓库自身许可 | 无 `LICENSE` 文件 | 公开前需声明（评审文档常用 CC-BY-4.0；注意与 Murus 的 Apache-2.0 分开） |
 
 历史清洗记录：提交号 `f2bb88d` → `dbb59b1`（旧号作废），标签 `review-20261128-round1` 指向 `dbb59b1`。完整过程见 `log.md` §3 同日 12:05 行。

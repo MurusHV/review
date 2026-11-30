@@ -3,7 +3,7 @@
 这些文件原先散在分析工作区的 `.firecrawl/rc/`（不在任何 git 仓库内，会话结束即可能丢失）。本目录是它们的**交付副本**，逐文件的仓库内路径 ← 原始路径映射见 [MANIFEST.sha256](MANIFEST.sha256) 尾部。
 
 ```sh
-# 在仓库根校验（60 项 ＝ evidence/ 58 项〔56 件产物 ＋ 2 份说明〕 ＋ method/ 2 项；588,333 B ＝ 574.5 KiB，测于 2026-11-30 10:20；本 MANIFEST 自身不计入）
+# 在仓库根校验（62 项 ＝ evidence/ 60 项〔58 件产物 ＋ 2 份说明〕 ＋ method/ 2 项；总体积与重算时刻见 ../README.md §4；本 MANIFEST 自身不计入）
 sha256sum -c evidence/MANIFEST.sha256
 ```
 
@@ -21,6 +21,8 @@ sha256sum -c evidence/MANIFEST.sha256
 | `r3_inj_late.gdb`、`r3_inj_late_{1,2,3}.{out,gdblog}`、`r3_inj_early.{gdb,out}`、`r3_inj_control.{gdb,out,gdblog}` | **第三轮运行时故障注入（G10）**：`hbreak *0x5000000c` ＋ `ignore 1 12` ＋ `set $x19 = 0x10000000` 使 guest 首次存写落在未映射 IPA，造成 stage-2 translation fault；`.gdb`＝脚本、`.out`＝QEMU stdout、`.gdblog`＝gdb 会话记录。**对照组** `r3_inj_control.*` 同样 13 次命中但不改寄存器 | findings §3.1（**N-6**：致命事件仍 `TEST PASS` ＋ `exit(0)`）、§3.2（**N-7**：后继 VM 首量子 counter 零增长，三例复现 ＋ 对照组排除调试器干扰）、§3.3（**N-8**：`switches = 13` 而非 12） |
 | `r3_ci_assert_extract.sh`、`r3_ci_assert_local.sh` | 从 `murus/.github/workflows/ci.yml:73-109` 原文抽取的 CI 输出断言（前者路径为仓库口径，后者把日志路径改成本地 `./test-run.log`），用于在**不改 `murus/` 的前提下**复跑 CI 那段脚本 | findings §3.1 第 3 点：三例注入被「counter 严格递增」**意外**拦下，而失败关键字 grep 命中 **0** ⇒ N-6 的假绿成立；同时证明拦的是 N-7 不是 VM 终止 |
 | `r3_tally.sh` | 汇总数复算脚本（CAL-06 的落成物）：从 `findings/20261130-round3-develop-verification.md` 的 §2／§2.1／§4 三张表判定列统计，并与 §1 的 8 个期望值逐条对照 | 该报告 §1 的全部汇总数字；以及 §7 CAL-06 记录的两个探针坑（`awk -v` 降级 `\|`、全文匹配越界到其他小节） |
+| `r3_unsafe_density.py` | 答疑期新增的源码级落点／密度探针 v2（两个模式：`--density` 给函数口径密度，`--sites` 给逐处落点 TSV）。第一版漏了 4 个 `pub unsafe extern "C" fn`，已在 v2 修正并做反向注入自检（56→57→58→56） | findings §9.4；handoff §4.1 第 1 步；log §3 取证更正 15 |
+| `r3_unsafe_geiger_gap.md` | **F4 定案的取证主件**：geiger JSON 分桶读法、geiger 对 `guest-stub` 的真实漏检、探针 v1 自查出的漏检、三口径对照表、**56 行落点清单种子**（含 `UNATTRIBUTED` 2 行）、宏展开面 44、业界先例 5 条 | findings §9.1／§9.2／§9.3；handoff §4.1；log §3 取证更正 15／16／17 |
 | `geiger-aarch/*.md`、`geiger-aarch/*.err` | `cargo geiger` 在 `CARGO_BUILD_TARGET=aarch64-unknown-none` 下的真实报告 | **U-1** 闭合、F2／F4 |
 | `geiger.out` | **host 对照组**：不带 target 时的假绿输出（`0/15`、`0/290`） | F2 的陷阱证据，别单独看它 |
 | `deny.out`、`reuse-lint.out`、`lock-before.txt` | `cargo deny check`（rc=4）、`reuse lint`（rc=1）原始输出与 `Cargo.lock` 校验值 | **U-2** 闭合、F1／F3 |

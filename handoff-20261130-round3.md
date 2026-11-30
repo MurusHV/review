@@ -67,9 +67,32 @@ gdb-multiarch -batch -ex 'target remote localhost:1234' -x evidence/r3_inj_late.
 | 项 | 为什么不排期 | 需要什么 |
 | --- | --- | --- |
 | F4 unsafe 密度口径 | 无分母即无阈值，门禁只跑不设限。本轮实测 hv-core `17/17` 函数／**342/342** 表达式（第二轮 314，增量来自新故障路径的 unsafe 解引用）、platform `8/8`／`136/136`、guest-stub `0/0` 且 ❓（缺 `#![forbid(unsafe_code)]`） | ADR-005 补一条分母定义（需人工批准）＋ guest-stub 的 `forbid` 决定 |
-| E1 doc-comment「示例」覆盖面 | 沿首轮 P2 与其升级触发条件（Phase 1 每新增一个 `pub` API 转 P1）。同口径实测围栏行 **4／4／4**（758a311／1ce91da／2214a47）＝示例 2 个，三个 commit 零新增；注意本轮 pub 项已从 16 增至 **25** | 判据对「示例」是否硬性化的人工决定；若 Phase 1 开工，此项按触发条件自动转 P1 |
+| E1 doc-comment「示例」覆盖面 | 沿首轮 P2 与其升级触发条件（Phase 1 每新增一个 `pub` API 转 P1）。同口径实测围栏行 **4／4／4**（758a311／1ce91da／2214a47）＝示例 2 个，三个 commit 零新增；pub(unsafe) fn 实测为 hv-core **16** / 三 crate 合计 **25**（两数口径不同、不可直接比，见 findings §7 CAL-08） | 判据对「示例」是否硬性化的人工决定；若 Phase 1 开工，此项按触发条件自动转 P1 |
 | A2 的真机内存类型效果、CNTHP PPI 26 路由、PL011／`SCTLR_EL2` 复位值、SMP 故障注入 | QEMU 不建模内存类型与缓存行为，本机门禁全绿**不能**证明属性正确 | 真板／硅片 Rev 核对（findings §6 无法判定项，Phase 1 出口） |
 | `deny.toml` 的 `"MIT"` unmatched allowance | deny 报的是提示非错误（rc=0）；Phase 0 零第三方依赖 | 若确定永不引 MIT，可删该行让门禁更紧（属收紧，非缺陷） |
+
+### 4.1 F4 定案：落点清单相等制（人工两轮确认，选定于 2026-11-30 14:29–14:38，区间由文件 mtime 界定；原标 14:45 未经 `date` 实测，见 [log.md](log.md) §3 取证更正 18）
+
+**本节取代上表 F4 行的「需要什么」列**（原文保留以记录推理过程）。定案要点：**不引入任何数值阈值**，也不做棘轮。理由有两条实测支撑，见 [evidence/r3_unsafe_geiger_gap.md](evidence/r3_unsafe_geiger_gap.md)：① cargo-geiger 作者在 README 的 `Intended Use` 中明确写「not meant to advise directly whether the code ultimately is truly insecure」，它的设计用途是审计输入而非判据；② 同一份代码用三种口径数出三个「含 unsafe 的函数数」（geiger 17／探针 18／裸 grep 12），且 geiger 对 `guest-stub/src/main.rs:59` 的 `unsafe { asm!("wfi") }` 报 `0/0 ❓`。**一个会漏检、且自身口径不可对齐的数，不配当红线。**
+
+施工 4 项（顺序 1→2→3→4，前一项是后一项的输入）：
+
+| # | 动作 | 落点 | 闭合判据（反向注入形式） |
+| --- | --- | --- | --- |
+| 1 | 探针入仓（保留 `--sites`／`--density` 两个模式与 `UNATTRIBUTED` 行为） | `tools/unsafe_sites.py`（内容取本包 `evidence/r3_unsafe_density.py`） | 在 `crates/hv-core/src/lib.rs` **追加一个新函数**并在内写 `unsafe { core::arch::asm!("nop") }` → `--sites` 行数 56→57；删掉 → 回 57→56。**若不涨，说明探针有盲区，禁止进入第 3 步**（注意：`lib.rs` 本身无函数体，只能追加；该判据已由本包预跑，见 gap 件 §3.1） |
+| 2 | 落点清单：种子＝gap 件 §5 的 **56 行**，每行补三列 `category`（mmio／asm／raw-ptr／macro-template／extern-asm-decl）＋ `evidence`（`# Safety` 段位置／需求 ID／故障注入用例号）＋ `expansion`（宏的展开面：`mrs!` **24**、`msr!` **20**，其余留空） | `tools/unsafe-inventory.tsv` | key 用 `crate + file + fn + kind + 序号`，**不得用行号**（代码一漂移 56 行天天重排，会变成「改清单迁就代码」）。清单可用则反证：任取一行删掉它的 `evidence` 值 → 第 3 步必红 |
+| 3 | CI job 做**集合相等**比较（探针实测落点集合 ↔ 清单集合），并断言每行 `evidence` 列非空 | `.github/workflows/ci.yml`（新增 job，位置在 G8 geiger 之后） | 三例：加一处 unsafe 不改清单 → 红；删一处 unsafe 不改清单 → 红；两处同步改 → 绿。任一方向不红即门禁语义失效（沿 N-6 教训） |
+| 4 | 两条布尔硬门（ADR-005「圈禁」原话，成本最低，可先行） | `crates/guest-stub/src/main.rs` 加 `#![forbid(unsafe_code)]`；CI 断言 hv-core／platform 之外无落点 | 去掉 forbid → 必红。**判据取 `cargo geiger --output-format Json` 的 `forbids_unsafe` 字段，不要判 ASCII 表的 emoji**——本轮已实测 emoji 与事实不符（§2） |
+
+**明确不做的事**（写进本表以免开发机顺手加回来）：
+
+1. 不设密度阈值、不做棘轮基线。密度只作为一行**信息**写进门禁日志：探针 v2 实测 `hv-core 24.7%／platform-qemu-virt 62.5%／合计 34.7%（34/98）`。原因：分母里混着口径选择（`extern "C" {}` 块内的无体声明、宏模板归属、guest-stub 只有 1 个函数即 100%），且比值会因为「新写安全代码」下降、因为「把一个函数拆三个」上升——**它能被无关改动推动，不可注入验证，按 CAL-07 不配当红门**。
+2. geiger 继续跑（G8 不动），但降级为交叉核对：与清单不一致时打印 diff 供人判读，不判红不判绿。今天的 `❓` 与 342/56 的量级差就是靠这个不一致发现的，留着有用。
+
+**ADR-005 第 4 条改写建议**（属 `murus/doc/`，**由开发机侧提交**；本工作区全程只读）：
+
+- 原文片段（`doc/architecture-decisions.md:64`）：`……开启 deny(unsafe_op_in_unsafe_fn)，用 cargo-geiger 监控 unsafe 密度；……`
+- 建议改为：`……开启 deny(unsafe_op_in_unsafe_fn)；unsafe 的约束以落点清单为准——tools/unsafe-inventory.tsv 逐处登记分类与论证指针，CI 断言源码扫描所得落点集合与清单集合相等（新增／删除未登记即失败），并断言 unsafe 只出现在 hv-core 与 platform crate；cargo-geiger 仅作交叉核对与依赖侧 unsafe 面观测，不作为阈值判据（其 Functions 桶按 MIR 展开计数，且对 #[panic_handler] 内的 unsafe 报 ❓，实测见 review 第三轮 evidence/r3_unsafe_geiger_gap.md）`
 
 ## 5. 已闭合、不再排期的 12 ＋ 4 项
 
