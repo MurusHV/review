@@ -1,0 +1,321 @@
+
+==== [11:03:14] 环境版本（结论互认的前提，必须入日志） ====
+host: Linux 6.8.0-40-generic
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+qemu: QEMU emulator version 10.2.2
+llvm-objdump(toolchain): /home/nikos/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objdump
+objdump(host): /usr/bin/objdump
+cargo-geiger: /home/nikos/.cargo/bin/cargo-geiger
+cargo-deny: /home/nikos/.cargo/bin/cargo-deny
+reuse: /home/nikos/.local/bin/reuse
+
+==== [11:03:14] G1-build :: make build ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none
+    Finished `release` profile [optimized] target(s) in 0.00s
+[G1-build] exit=0
+
+==== [11:03:14] G2-units :: cargo test -p murus-hv-core ====
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/deps/murus_hv_core-8ce8dc2b477bb75a)
+
+running 23 tests
+test partition::tests::partition_alignment_check ... ok
+test partition::tests::access_s2ap_encoding ... ok
+test partition::tests::partition_rejects_unaligned ... ok
+test ipc::tests::ipc_region_fits_in_partition ... ok
+test platform::tests::overlapping_partitions_fail ... ok
+test ipc::tests::layout_has_no_overlap ... ok
+test platform::tests::partition_outside_ram_fails ... ok
+test platform::tests::valid_qemu_layout_passes ... ok
+test scheduler::tests::alternates_vm0_vm1 ... ok
+test scheduler::tests::exits_after_threshold ... ok
+test scheduler::tests::none_when_all_halted ... ok
+test scheduler::tests::skips_halted_vms ... ok
+test stage2::tests::builds_identity_mapping ... ok
+test stage2::tests::non_executable_partition_sets_xn ... ok
+test stage2::tests::read_only_partition_sets_s2ap ... ok
+test stage2::tests::rejects_crosses_1gib_boundary ... ok
+test stage2::tests::rejects_ipa_overflow ... ok
+test stage2::tests::rejects_small_buffer ... ok
+test stage2::tests::rejects_unaligned_base ... ok
+test stage2::tests::vm1_maps_later_partition ... ok
+test vm::tests::entry_context_sets_x0_pc_and_el1h ... ok
+test vm::tests::round_robin_alternates ... ok
+test vm::tests::vmid_is_never_zero ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests murus_hv_core
+
+running 2 tests
+test crates/hv-core/src/stage2.rs - stage2::Stage2Builder::build (line 113) ... ok
+test crates/hv-core/src/partition.rs - partition::Partition (line 57) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+[G2-units] exit=0
+
+==== [11:03:14] G3-doctests :: cargo test --doc --workspace ====
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+   Doc-tests murus_hv_core
+
+running 2 tests
+test crates/hv-core/src/stage2.rs - stage2::Stage2Builder::build (line 113) ... ok
+test crates/hv-core/src/partition.rs - partition::Partition (line 57) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests platform_qemu_virt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[G3-doctests] exit=0
+
+==== [11:03:14] G4-fp-audit :: bash tools/fp-audit.sh ====
+fp-audit: OK scanned 15 file(s), no FP/SIMD/SVE instructions found.
+[G4-fp-audit] exit=0
+
+==== [11:03:17] G5-test-run :: bash -c timeout 30s make test-run </dev/null ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none \
+	-p murus-platform-qemu-virt --features test-run
+    Finished `release` profile [optimized] target(s) in 0.00s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=148868 cntpct=0x444a5
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=393677 cntpct=0x5ccb5
+[switch 3] vm=0 counter=650031 cntpct=0x7067b
+[switch 4] vm=1 counter=965461 cntpct=0x849e5
+[switch 5] vm=0 counter=1127070 cntpct=0x959ba
+[switch 6] vm=1 counter=1445187 cntpct=0xa67d1
+[switch 7] vm=0 counter=1613342 cntpct=0xb7d46
+[switch 8] vm=1 counter=1909372 cntpct=0xc8abd
+[switch 9] vm=0 counter=2045677 cntpct=0xd9ae6
+[switch 10] vm=1 counter=2286945 cntpct=0xea8fa
+[switch 11] vm=0 counter=2397675 cntpct=0xfc2b5
+[switch 12] vm=1 counter=2661680 cntpct=0x10db20
+[Murus] TEST PASS (switches = 12)
+[G5-test-run] exit=0
+
+==== [11:03:17] G6-CI 输出断言（照抄 ci.yml 的 grep 项） ====
+命中: running at EL2
+命中: \[switch 1[01]\]
+命中: vm=0 counter=
+命中: vm=1 counter=
+命中: TEST PASS
+
+==== [11:03:17] G6b-失败关键字（出现即为问题） ====
+命中行数: 0
+
+==== [11:03:17] G5b-test-run 稳定性复跑（首次出现 timeout 124 且零输出，需判定是 flake 还是缺陷） ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none \
+	-p murus-platform-qemu-virt --features test-run
+    Finished `release` profile [optimized] target(s) in 0.00s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=260166 cntpct=0x318d2
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=418411 cntpct=0x44d3e
+[switch 3] vm=0 counter=796330 cntpct=0x57522
+[switch 4] vm=1 counter=931193 cntpct=0x68e5e
+[switch 5] vm=0 counter=1293261 cntpct=0x79c65
+[switch 6] vm=1 counter=1427837 cntpct=0x8ab75
+[switch 7] vm=0 counter=1788967 cntpct=0x9b8a4
+[switch 8] vm=1 counter=1930725 cntpct=0xacbc1
+[switch 9] vm=0 counter=2332633 cntpct=0xbf544
+[switch 10] vm=1 counter=2417366 cntpct=0xd012d
+[switch 11] vm=0 counter=2834049 cntpct=0xe1347
+[switch 12] vm=1 counter=2910683 cntpct=0xf1f8c
+[Murus] TEST PASS (switches = 12)
+G5b#1 exit=0 TEST_PASS=2
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none \
+	-p murus-platform-qemu-virt --features test-run
+    Finished `release` profile [optimized] target(s) in 0.00s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=102467 cntpct=0x401b4
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=358418 cntpct=0x55ccd
+[switch 3] vm=0 counter=618141 cntpct=0x67b5f
+[switch 4] vm=1 counter=851918 cntpct=0x7a31e
+[switch 5] vm=0 counter=1149361 cntpct=0x8d89d
+[switch 6] vm=1 counter=1383654 cntpct=0xa0eb5
+[switch 7] vm=0 counter=1633729 cntpct=0xb2b8d
+[switch 8] vm=1 counter=1868473 cntpct=0xc47ef
+[switch 9] vm=0 counter=2133583 cntpct=0xd70cf
+[switch 10] vm=1 counter=2394013 cntpct=0xea172
+[switch 11] vm=0 counter=2616927 cntpct=0xfc00a
+[switch 12] vm=1 counter=2881438 cntpct=0x10e002
+[Murus] TEST PASS (switches = 12)
+G5b#2 exit=0 TEST_PASS=3
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none \
+	-p murus-platform-qemu-virt --features test-run
+    Finished `release` profile [optimized] target(s) in 0.00s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=238533 cntpct=0x3c385
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=410491 cntpct=0x50e61
+[switch 3] vm=0 counter=682029 cntpct=0x635f0
+[switch 4] vm=1 counter=791003 cntpct=0x761b1
+[switch 5] vm=0 counter=1026833 cntpct=0x8893e
+[switch 6] vm=1 counter=1099898 cntpct=0x9a41f
+[switch 7] vm=0 counter=1322347 cntpct=0xac0ad
+[switch 8] vm=1 counter=1615628 cntpct=0xbedaf
+[switch 9] vm=0 counter=1691396 cntpct=0xd1c6a
+[switch 10] vm=1 counter=1909231 cntpct=0xe9f0d
+[switch 11] vm=0 counter=1996638 cntpct=0xfe835
+[switch 12] vm=1 counter=2194562 cntpct=0x111e95
+[Murus] TEST PASS (switches = 12)
+G5b#3 exit=0 TEST_PASS=4
+
+==== [11:03:18] G7a-clippy-cross :: cargo clippy --release --target aarch64-unknown-none --workspace --lib --bins -- -D warnings ====
+    Finished `release` profile [optimized] target(s) in 0.06s
+[G7a-clippy-cross] exit=0
+
+==== [11:03:18] G7b-clippy-host :: cargo clippy -p murus-hv-core --all-targets -- -D warnings ====
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+[G7b-clippy-host] exit=0
+
+==== [11:03:18] G8-geiger / G9-许可合规：本机无工具则记「无法判定」，不得当作通过 ====
+     Removed 181 files, 49.8MiB total
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/murus_hv_core-dcf7dff0d257780f.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libmurus_hv_core-dcf7dff0d257780f.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+    Scanning done
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-98f077c40937ff5d/out/guest-stub.bin
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-18b7b5e94486536c/out/guest-stub.bin
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/Cargo.toml
+
+Metric output format: x/y
+    x = unsafe code used by the build
+    y = total unsafe code found in the crate
+
+Symbols:
+    🔒  = No `unsafe` usage found, declares #![forbid(unsafe_code)]
+    ❓  = No `unsafe` usage found, missing #![forbid(unsafe_code)]
+    ☢️  = `unsafe` usage found
+
+Functions  Expressions  Impls  Traits  Methods  Dependency
+
+17/17      352/352      0/0    0/0     0/0      ☢️  murus-hv-core 0.1.0
+
+17/17      352/352      0/0    0/0     0/0
+
+error: Found 3 warnings
+G8-geiger[hv-core] rc=1（判据取上表 x/y，不取 rc）
+     Removed 7 files, 9.4MiB total
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/hv-core)
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/platform-qemu-virt)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-platform-qemu-virt-68412e97177b596b/build_script_build-68412e97177b596b.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-hv-core-bb767608959f4837/build_script_build-bb767608959f4837","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-platform-qemu-virt-68412e97177b596b/build_script_build-68412e97177b596b","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/murus_hv_core-dcf7dff0d257780f.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libmurus_hv_core-dcf7dff0d257780f.rmeta","emit":"metadata"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/platform_qemu_virt-e3beadbceeee7a93.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libplatform_qemu_virt-e3beadbceeee7a93.rmeta","emit":"metadata"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/murus-300a5e9a78d0b91c.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libmurus-300a5e9a78d0b91c.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Scanning done
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-18b7b5e94486536c/out/guest-stub.bin
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/Cargo.toml
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-98f077c40937ff5d/out/guest-stub.bin
+
+Metric output format: x/y
+    x = unsafe code used by the build
+    y = total unsafe code found in the crate
+
+Symbols:
+    🔒  = No `unsafe` usage found, declares #![forbid(unsafe_code)]
+    ❓  = No `unsafe` usage found, missing #![forbid(unsafe_code)]
+    ☢️  = `unsafe` usage found
+
+Functions  Expressions  Impls  Traits  Methods  Dependency
+
+9/9        140/140      0/0    0/0     0/0      ☢️  murus-platform-qemu-virt 0.1.0
+17/17      352/352      0/0    0/0     0/0      ☢️  └── murus-hv-core 0.1.0
+
+26/26      492/492      0/0    0/0     0/0
+
+error: Found 3 warnings
+G8-geiger[platform-qemu-virt] rc=1（判据取上表 x/y，不取 rc）
+     Removed 14 files, 19.2MiB total
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-a877e1cc8a584dab/build_script_build-a877e1cc8a584dab.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-a877e1cc8a584dab/build_script_build-a877e1cc8a584dab","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/guest_stub-022c703131a0ac27.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/deps/libguest_stub-022c703131a0ac27.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Scanning done
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-18b7b5e94486536c/out/guest-stub.bin
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/Cargo.toml
+WARNING: Dependency file was never scanned: /home/nikos/Home/Documents/Hypervisor/murus/target/aarch64-unknown-none/debug/build/murus-platform-qemu-virt-98f077c40937ff5d/out/guest-stub.bin
+
+Metric output format: x/y
+    x = unsafe code used by the build
+    y = total unsafe code found in the crate
+
+Symbols:
+    🔒  = No `unsafe` usage found, declares #![forbid(unsafe_code)]
+    ❓  = No `unsafe` usage found, missing #![forbid(unsafe_code)]
+    ☢️  = `unsafe` usage found
+
+Functions  Expressions  Impls  Traits  Methods  Dependency
+
+0/0        0/0          0/0    0/0     0/0      🔒  murus-guest-stub 0.1.0
+
+0/0        0/0          0/0    0/0     0/0
+
+error: Found 3 warnings
+G8-geiger[guest-stub] rc=1（判据取上表 x/y，不取 rc）
+
+==== [11:03:19] G9a-cargo-deny（判据：先看仓库有无 deny.toml，再看 rc；rc=1 需区分 advisories/bans/licenses 哪一段红） ====
+2026-12-01 03:03:19 [ERROR] failed to fetch advisory database https://github.com/RustSec/advisory-db with cli: failed to fetch latest changes: ["-C", "/home/nikos/.cargo/advisory-dbs/advisory-db-3157b0e258782691", "fetch", "--depth=1", "-u", "origin", "+main:main"]
+fatal: 无法访问 'https://github.com/RustSec/advisory-db/'：gnutls_handshake() failed: Error in the pull function.
+
+G9a-deny rc=1（4=license 被拒）
+
+==== [11:05:34] G9b-reuse（ADR-011 许可边界唯一可机判的门禁；cargo-deny 覆盖不到仓库内的非 Rust 资料） ====
+# SUMMARY
+
+* Bad licenses: 0
+* Deprecated licenses: 0
+* Licenses without file extension: 0
+* Missing licenses: 0
+* Unused licenses: 0
+* Used licenses: Apache-2.0
+* Read errors: 0
+* Invalid SPDX License Expressions: 0
+* Files with copyright information: 60 / 60
+* Files with license information: 60 / 60
+
+Congratulations! Your project is compliant with version 3.3 of the REUSE Specification :-)
+G9b-reuse rc=0
+
+==== [11:05:34] 摘要（抄进 review/log.md §2） ====

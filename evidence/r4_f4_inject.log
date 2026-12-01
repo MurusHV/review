@@ -1,0 +1,20 @@
+=== F4 四态注入（副本 .firecrawl/rc/mut，基线 61/61）===
+--- state0_baseline ---
+OK: 61 unsafe sites match the inventory exactly
+rc=0
+--- state1_add_code_no_row ---
+SITES IN CODE BUT NOT IN INVENTORY:
+  ('hv-core', 'lib.rs', 'r4_probe', 'unsafe-block', 1)
+FAIL: 62 code sites vs 61 inventory rows
+rc=1
+--- state2_add_row_synced ---
+OK: 62 unsafe sites match the inventory exactly
+rc=0
+--- state3_remove_code_keep_row ---
+SITES IN INVENTORY BUT NOT IN CODE:
+  ('hv-core', 'lib.rs', 'r4_probe', 'unsafe-block', 1)
+FAIL: 61 code sites vs 62 inventory rows
+rc=1
+--- state4_restore ---
+OK: 61 unsafe sites match the inventory exactly
+rc=0

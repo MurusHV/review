@@ -1,0 +1,10 @@
+=== C2：单一真值 RAM_SIZE_MIB -> Makefile -m (反向注入三态) ===
+--- state0: 原样 2048 ---
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \
+--- state1: 常量改 1024（README/代码未动）---
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 1024 -kernel target/aarch64-unknown-none/release/murus -nographic \
+--- state2: 常量改名（Makefile 的 sed 不再匹配）---
+Makefile:38: *** failed to derive RAM_MIB from crates/platform-qemu-virt/src/memory.rs。 停止。
+make_rc=2
+--- state3: 恢复 ---
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \

@@ -1,0 +1,27 @@
+building test-run feature ...
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut/crates/hv-core)
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.25s
+starting QEMU (paused, gdb stub on :1234) ...
+--- serial log (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/tmp/murus-inject.UmpeQ8.log) ---
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=0 cntpct=0x3910f
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=185552 cntpct=0x507a4
+[switch 3] vm=0 counter=12 cntpct=0x663aa
+[switch 4] vm=1 counter=378660 cntpct=0x7c05b
+[Murus] guest fault vm0 ec=0x24 esr=0x93d48005 elr=0x5000000c far=0x10000000 hpfar=0x100000
+[switch 5] vm=0 counter=12 cntpct=0x8a992
+[switch 6] vm=1 counter=568919 cntpct=0x9d287
+[switch 7] vm=1 counter=759406 cntpct=0xb097e
+[switch 8] vm=1 counter=937839 cntpct=0xc412e
+[switch 9] vm=1 counter=1118158 cntpct=0xd76c5
+[switch 10] vm=1 counter=1391302 cntpct=0xeacba
+[switch 11] vm=1 counter=1835887 cntpct=0xfbd10
+[switch 12] vm=1 counter=2170797 cntpct=0x10d26a
+[Murus] TEST PASS (switches = 12)
+--------------------------
+FAIL: no 'TEST FAIL' verdict in serial log

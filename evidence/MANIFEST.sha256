@@ -8,9 +8,11 @@
 #   CI 断言抽取件、汇总复算脚本 r3_tally.sh），并更新 ARM-SPEC-POINTERS.md（S-13／S-14）与 evidence/README.md 的哈希。
 #   清单由 45 项增至 60 项（evidence/ 58 ＋ method/ 2），体积 588,333 B。
 # 2026-11-30 14:48 变更（第三轮·答疑期 F4 定案）：新增 2 件 —— evidence/r3_unsafe_density.py（落点／密度探针 v2，含反向注入自检结论）与 evidence/r3_unsafe_geiger_gap.md（计数源可信度对比，含 56 行落点清单种子）。同步更新 evidence/README.md、README.md 的计数与本文哈希；项数 60 → 62。
-5d43b0a76c827a9304b199c2219b79cf6bc5973c3dd1f1e37f2a0871b1216b05  evidence/ARM-SPEC-POINTERS.md
-0095d7ab417d0dcbcad055acbfb974150f2fea64252299fc08c080d2dc9e63f8  evidence/README.md
+# 2026-12-01 11:23 变更（第四轮核实 develop @ 6836414）：新增 27 件 —— 26 件 r4_*／mimic_* 取证产物
+#   （含 5 个可复跑脚本／awk）＋ evidence/r4_tally.sh（汇总复算，CAL-06 落成物）；
+#   同步更新 evidence/README.md 与本仓库 README.md 的计数与说明。项数 62 → 89（evidence/ 87 ＋ method/ 2）。
 ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
+5d43b0a76c827a9304b199c2219b79cf6bc5973c3dd1f1e37f2a0871b1216b05  evidence/ARM-SPEC-POINTERS.md
 2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/el1inj.out
 93dcf1e2aac51ac644e692b09ff04a56b0d49d90c88d4e81f3728f84d4877ad1  evidence/fix1.py
@@ -28,6 +30,8 @@ b8ed68f33b8deea0e80e7fb501a80be981d45dfb1f9137fc40270b19c41ea724  evidence/id2.g
 5d1dae5b6ea1439bb79a46421805a1da988708f54cc8801cc07646a3d90e9174  evidence/inj_hvc2.gdb
 6f1dd909bea916c1ab869cb56dfd23058b8a42933e7067c668ccc6c3a0b9bfb9  evidence/inj_hvc2.out
 649b8a92f94aa54987ceb88d8dba929048f40d1347e9aadcb8014e68bf2f0109  evidence/lock-before.txt
+e99ae96ab3ac246df0ee9d5cf0a83808b1c9549f62c8436bf017e37325fb387c  evidence/mimic-g1g5.log
+6d4f5c064ee2f3d0e9a2ef9364dc94df5516fee97bd3758c9d5e5bd2cde49fd3  evidence/mimic-g5.log
 5f10ca38830dff96285be2c5ce7092a81967ff51edc0f8b8b9984bc9ca095e52  evidence/murus.dis.txt
 8f1ded1848bf7ca0d1b461be3b51a0284639a5a64c3883c6ed7c17c5ab6a9f7b  evidence/murus.text.asm
 21f4e6f29e10f477215c628a95a5df399edae2c8e2f0f518bef5603a30379dc4  evidence/r3_ci_assert_extract.sh
@@ -37,22 +41,51 @@ b8ed68f33b8deea0e80e7fb501a80be981d45dfb1f9137fc40270b19c41ea724  evidence/id2.g
 7a57dc7c21d164c8185485a23f35c0433477acdbe753f5b2e1e9106f87678d26  evidence/r3_inj_control.out
 7a869d1f2a0ead303cdf1719dfc9e3413ea6d54a4c6c2593b5f4ab24ceccec02  evidence/r3_inj_early.gdb
 61aa41bd7368098488c05ca68d04bbc5ada93d4ec03f1d7c2ad049a637ecea90  evidence/r3_inj_early.out
-948e7f138e539a9c6737867593096caacda8058ba9a44b1af99be6148bff3dd7  evidence/r3_inj_late.gdb
 35764ab4ea1ed80b1a4c80ff83eb11ed6f287fef19262cc835056575c3a98e96  evidence/r3_inj_late_1.gdblog
 97a934ece2193b071852c25343e5f5d1552235c2be94d623668a95c2cee5c585  evidence/r3_inj_late_1.out
 35764ab4ea1ed80b1a4c80ff83eb11ed6f287fef19262cc835056575c3a98e96  evidence/r3_inj_late_2.gdblog
 73cf87134eff8f04739e7af1987599e6c628612032f72b8e3ec0ee468ab0c919  evidence/r3_inj_late_2.out
 35764ab4ea1ed80b1a4c80ff83eb11ed6f287fef19262cc835056575c3a98e96  evidence/r3_inj_late_3.gdblog
 6a1f113b932857e9fd6b8a95f4e096e90a1b36463b25fc722c14562ef948a6bf  evidence/r3_inj_late_3.out
+948e7f138e539a9c6737867593096caacda8058ba9a44b1af99be6148bff3dd7  evidence/r3_inj_late.gdb
 79606fd31aa6904d893f92280a32706e6159564f1f2a8adb670debba09a122e4  evidence/r3_tally.sh
 e501cdcdbdf0a114c880719bc080f65b7ca9fbdf5d12906fe962cd3c9962d58d  evidence/r3_unsafe_density.py
 3c14eedae55e21231bebae3b6839d594c147d3dd1d013a0b069f2a04340fb3c6  evidence/r3_unsafe_geiger_gap.md
+a5c0afc1cd5264f531b03dfe482c6fb4ec43cc5afe55e09de3fc9d6f00119d6a  evidence/r4_1g.log
+5b6150ae5f37b5ba0bcee20d0c293125410d38d2bebae9053cbee17446a77926  evidence/r4_c2.log
+f0d6699cc0be307c8e4047879b20aca6f962f09215fb842b46cf102028bff474  evidence/r4_c2.sh
+0bf04b13224a5d33509469de0b8adda39b58a45d036f88081918ee942e206aa7  evidence/r4_ci_awk.awk
+da8c38dbf35cc0b28fb37303ad54095ccefd3284373b2f898c3924edf45b93fd  evidence/r4_ci_hardgate1.log
+2101e50211df6c8f30f5f33c2196b246d5fb5faa0b3e445d2ce8bb9e0a29cd93  evidence/r4_evidence_audit.log
+c49a89e50e317c94c07a53e6af3b1f5254c375048d7047d16d6802cfe3286d9a  evidence/r4_evidence_audit.py
+9383fcc9d61754f8de05a595879a4cc2b6631d8f833c16a5a859e2610431082e  evidence/r4_f4_evidence_empty.log
+b7b45d6c86aa148594bdf53f754e000e76a16974388e3131713f394b6fafad59  evidence/r4_f4_inject.log
+99a1b03367f6cdc0b0924f616c4488c5befc42398b112b25242937568b6eea46  evidence/r4_f4_inject.sh
+6ba8bcd7e6a86268b837dad7532a1dd9b1d91514257cafb9070bacffc273cee6  evidence/r4_f4_probe.log
+95e33ac772f9b914dc3ffae9913de821cd6e4d8f8bac10c76bc98c0aa570eeb8  evidence/r4_geiger_guest.json
+4d87367fc2f27c306cdb7df6b307f1b348bb92c9b34626d1a465c37b7e296947  evidence/r4_inject.out
+998ffc648546b4167ba548e157ecac9e61eb36a8b8f1b804d4d44d335d9d1c99  evidence/r4_inventory_audit.log
+f9791d925109c57547a63af74c684b6664c880a741d2a60fc8d35610837341c2  evidence/r4_inventory_probe.py
+461323ed49e2b35c4364996daac4bebb076b5fd0b02343815206b477c0b12a04  evidence/r4_m1_awk.log
+2058b6c92c7f8a264f3566591e1b4a77d51b1ccacbad7fe10b2e947248ee727c  evidence/r4_m1.log
+c00ab0c9f143bf6ab8732ae04a45a2c0118e7510b7e093720df1f0f44010b82f  evidence/r4_m2.out
+80a24df56278d1d3b274ca3a00381fc18144c01e6c890b4c7cadf2b9163eaa8f  evidence/r4_m6.log
+a2a32c2c71520203dbdddfc0e273512501468b67b6bf7a4d747a882d2321987f  evidence/r4_n11.log
+0e514a61c1a0d71f26e14038950e00cce77e38d25b440ef765a8188c85418b60  evidence/r4_n11.sh
+2cb431714000a8d62c4d49484e744b0ff8a8ecefd9f116d265011da3665ce814  evidence/r4_normal.out
+492221ae4c609d4be9de427750204eb548de48ae5072757d99014a8f4ccf2c6b  evidence/r4_r3base_sites.txt
+24a5b720b9da610340bd449ab84b4fa1e87fcb7524282da192c840f62b6464c1  evidence/r4_sites.tsv
+948d6285834440756c0a09da417da0c898de2e2dbcc3991476b04bdaa114ba5b  evidence/r4_tally.sh
+2c3ed5cb565f84ed9a6456d0f6d828e124b0b2cc779db98e8cb591dd7509dd2a  evidence/README.md
 d0ecebce2a5d3b42020b34c920cf5ff7ad491d99038a2e9307533b83aff27ced  evidence/reuse-lint.out
 4c1e52a8fb5afa2c37c25c28ccccdc94775122a478385c6370efca209605187f  evidence/run1.out
 fec7d7d2733ec75dea9bc09d2e8761103bb6fa5acb5747c84317633931fa836d  evidence/run2.out
 d02d249aee3911c7bba181ef2496336b1f63a4553f7e340e4b82d47bde10559c  evidence/run3.out
 1f2240a20e3e8ec4bf58a232f9bc62853248508484780ee0b1878070a2894131  evidence/run4.out
 25a20699e493a368bff89738b25ff55cb12e2bbb46ccba7fc5eb840e564815e4  evidence/run5.out
+39001dc10bdbf8a4adb7038e596b9c5f1d6d7db4145f03baf0beb7371e2dbd0b  evidence/sh1.elf
+86f8bf6e4153dd79885c2d77dd411cc572d8bb6c583c98631fea7fa8444eb64b  evidence/sh42.elf
+a36a6ce973269a14f23ff08f3a6d3359e62f2761b51ceeadb67db0fce846207b  evidence/sh.s
 96c96afa7282265a7704960c2b17da995dd6da52ccf32997226b7626e9e64f5d  evidence/sh-test/t_A.elf
 25e9d3800bc29e9f2ffb6e0302e873b3779130c9173a9c28c604ab3959f51ba8  evidence/sh-test/t_A.rs
 8656686898951cdb186e4b135a8c7b702ed2641bc91574aed6e62fb4543023e6  evidence/sh-test/t_B.elf
@@ -60,9 +93,6 @@ a5ed899d037286c2ba43c7685df431a0b0518470c9034a9b8d6a0a324d5d5bfa  evidence/sh-te
 d1e5e02003402691a1348d0259907e43d1579bd0bc2617a0bdc27234369ea6a1  evidence/sh-test/t_C.elf
 9dfe8eeae73b5ca1b3a5a6845ba324d75430a52340694739bf625ed9f178c64a  evidence/sh-test/t_C.rs
 a37298b5151e9769d763d09ad3de88b9c4a1d220f2db8d806d91d581ace67809  evidence/sh-test/test.ld
-a36a6ce973269a14f23ff08f3a6d3359e62f2761b51ceeadb67db0fce846207b  evidence/sh.s
-39001dc10bdbf8a4adb7038e596b9c5f1d6d7db4145f03baf0beb7371e2dbd0b  evidence/sh1.elf
-86f8bf6e4153dd79885c2d77dd411cc572d8bb6c583c98631fea7fa8444eb64b  evidence/sh42.elf
 de054966295c5f279dc419fdc1a474c02e7e73bb190847f123026e41ab83b374  evidence/sp2.out
 54a9b7423cdbbf0c465a127a1a8549d6e72645c0186903e35aab4ad1bc8e5e87  evidence/test-run-int.log
 496b42c360f2ce1849ea959b66528edcbfa61a68fb7ca6a0cc9fa621aa60885f  evidence/test-run.log
@@ -70,7 +100,6 @@ de054966295c5f279dc419fdc1a474c02e7e73bb190847f123026e41ab83b374  evidence/sp2.o
 88c03c0b1b6c312dd1c2a48cf0d33eb8ce25b983fce7207019035e74eaffae1a  evidence/y_3.gdb
 79d34bf7734215899b84526154f7f8273f1b4b532ac1fb66f08b03b98c93b56a  method/check_review_artifacts.py
 d8d91255efc3fa8d6ac0251b404b317753730b9c9c441c0da787119f17ab7d1b  method/code-review-strategy.md
-#
 # ---------------- 路径映射（仓库内 ← 采集工作区） ----------------
 # evidence/ARM-SPEC-POINTERS.md  <-  （主会话自述，无外部原件）
 # evidence/README.md  <-  review/evidence/README.md（主会话撰写）
@@ -109,6 +138,33 @@ d8d91255efc3fa8d6ac0251b404b317753730b9c9c441c0da787119f17ab7d1b  method/code-re
 # evidence/r3_inj_late_3.gdblog  <-  .firecrawl/rc/r3/gdb-inj7.out（同上）
 # evidence/r3_inj_late_3.out  <-  .firecrawl/rc/r3/qemu-inj7.out
 # evidence/r3_tally.sh  <-  .firecrawl/rc/r3/tally.sh（主会话撰写，无仓库内原件）
+# evidence/r4_1g.log  <-  .firecrawl/rc/r4_1g.log
+# evidence/r4_c2.log  <-  .firecrawl/rc/r4_c2.log
+# evidence/r4_c2.sh  <-  .firecrawl/rc/r4_c2.sh
+# evidence/r4_ci_awk.awk  <-  .firecrawl/rc/r4_ci_awk.awk
+# evidence/r4_ci_hardgate1.log  <-  .firecrawl/rc/r4_ci_hardgate1.log
+# evidence/r4_evidence_audit.log  <-  .firecrawl/rc/r4_evidence_audit.log
+# evidence/r4_evidence_audit.py  <-  .firecrawl/rc/r4_evidence_audit.py
+# evidence/r4_f4_evidence_empty.log  <-  .firecrawl/rc/r4_f4_evidence_empty.log
+# evidence/r4_f4_inject.log  <-  .firecrawl/rc/r4_f4_inject.log
+# evidence/r4_f4_inject.sh  <-  .firecrawl/rc/r4_f4_inject.sh
+# evidence/r4_f4_probe.log  <-  .firecrawl/rc/r4_f4_probe.log
+# evidence/r4_geiger_guest.json  <-  .firecrawl/rc/r4_geiger_guest.json
+# evidence/r4_inject.out  <-  .firecrawl/rc/r4_inject.out
+# evidence/r4_inventory_audit.log  <-  .firecrawl/rc/r4_inventory_audit.log
+# evidence/r4_inventory_probe.py  <-  .firecrawl/rc/r4_inventory_probe.py
+# evidence/r4_m1.log  <-  .firecrawl/rc/r4_m1.log
+# evidence/r4_m1_awk.log  <-  .firecrawl/rc/r4_m1_awk.log
+# evidence/r4_m2.out  <-  .firecrawl/rc/r4_m2.out
+# evidence/r4_m6.log  <-  .firecrawl/rc/r4_m6.log
+# evidence/r4_n11.log  <-  .firecrawl/rc/r4_n11.log
+# evidence/r4_n11.sh  <-  .firecrawl/rc/r4_n11.sh
+# evidence/r4_normal.out  <-  .firecrawl/rc/r4_normal.out
+# evidence/r4_r3base_sites.txt  <-  .firecrawl/rc/r4_r3base_sites.txt
+# evidence/r4_sites.tsv  <-  .firecrawl/rc/r4_sites.tsv
+# evidence/r4_tally.sh  <-  主会话撰写（无外部原件；findings §1 的 CAL-06 落成物）
+# evidence/mimic-g1g5.log  <-  .firecrawl/rc/mimic-g1g5.log
+# evidence/mimic-g5.log  <-  .firecrawl/rc/mimic-g5.log
 # evidence/reuse-lint.out  <-  .firecrawl/rc/reuse-lint.out
 # evidence/run1.out  <-  .firecrawl/rc/run1.out
 # evidence/run2.out  <-  .firecrawl/rc/run2.out

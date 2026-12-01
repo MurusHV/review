@@ -1,0 +1,10 @@
+=== AOU-005 反例：不改常量（RAM_SIZE_MIB=2048），只把 QEMU -m 从 2048 改 1024 ===
+qemu_rc=0 (-m 1024)
+[switch 10] vm=1 counter=2270751 cntpct=0xe62e6
+[switch 11] vm=0 counter=2470098 cntpct=0xf7342
+[switch 12] vm=1 counter=2705670 cntpct=0x10809f
+[Murus] TEST PASS (switches = 12)
+--- control: -m 2048 ---
+qemu_rc=0 (-m 2048)
+[switch 12] vm=1 counter=2914994 cntpct=0x107c5e
+[Murus] TEST PASS (switches = 12)

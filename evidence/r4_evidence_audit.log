@@ -1,0 +1,10 @@
+rows total: 61; evidence contains 'self # Safety': 49
+  doc '# Safety' present: 45
+  only inline '// SAFETY:' : 3
+  neither                  : 1
+    hv-core arch/boot.rs kernel_main unsafe-block#1  (neither doc nor inline)
+
+inline-only rows (pointer should name the inline note, not 'self # Safety'):
+    platform-qemu-virt main.rs murus_early_abort unsafe-block#1
+    platform-qemu-virt main.rs murus_platform_run unsafe-block#1
+    platform-qemu-virt main.rs murus_platform_run unsafe-block#2

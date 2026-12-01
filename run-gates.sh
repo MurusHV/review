@@ -49,7 +49,11 @@ run "G1-build" make build
 run "G2-units" cargo test -p murus-hv-core
 run "G3-doctests" cargo test --doc --workspace
 run "G4-fp-audit" bash tools/fp-audit.sh
-run "G5-test-run" timeout 30s make test-run
+# 2026-12-01 修正：QEMU 的 `-nographic`（mon:stdio）在 stdin 为 pty 而进程组
+# 非终端前台组时，tcsetattr 触发 SIGTTOU 被挂起——表现为 timeout 124 且零输出（本轮
+# G5/G5b 4/4 复现；`< /dev/null` 与管道 stdin 下 8/8 通过）。这不是被测代码缺陷，
+# 是执行器缺陷；test-run 不需要终端，故固定重定向 stdin。
+run "G5-test-run" bash -c 'timeout 30s make test-run </dev/null'
 
 say "G6-CI 输出断言（照抄 ci.yml 的 grep 项）"
 for pat in "running at EL2" '\[switch 1[01]\]' "vm=0 counter=" "vm=1 counter=" "TEST PASS"; do
@@ -62,8 +66,11 @@ grep -cnE "panic|unexpected sync trap|abort" "$LOG" | sed 's/^/命中行数: /' 
 # 用 --all-targets 会把 #[test] 代码编进交叉构建，产生成百条 "cannot find crate for std/test" 伪报（2026-11-28 实测踩过）。
 say "G5b-test-run 稳定性复跑（首次出现 timeout 124 且零输出，需判定是 flake 还是缺陷）"
 for i in 1 2 3; do
-  timeout 30s make test-run >>"$LOG" 2>&1; rc=$?
-  printf 'G5b#%s exit=%s TEST_PASS=%s\n' "$i" "$rc" "$(grep -c 'TEST PASS' "$LOG")" | tee -a "$LOG"
+  timeout 30s make test-run </dev/null >>"$LOG" 2>&1; rc=$?
+  # 2026-12-01 修正：原写法 `grep -c 'TEST PASS' "$LOG"` 会把 G6 自己打印的
+  # “未命中: TEST PASS”也算进去，导致 QEMU 零输出时仍报 TEST_PASS=1（本轮实测踩中）。
+  # 改为锚定行首的真实判决行。
+  printf 'G5b#%s exit=%s TEST_PASS=%s\n' "$i" "$rc" "$(grep -c '^\[Murus\] TEST PASS' "$LOG")" | tee -a "$LOG"
 done
 
 run "G7a-clippy-cross" cargo clippy --release --target aarch64-unknown-none --workspace --lib --bins -- -D warnings

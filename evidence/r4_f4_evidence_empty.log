@@ -1,0 +1,6 @@
+=== F4 step 2 反向注入：把首行 evidence 置空（副本 mut）===
+EMPTY evidence for ('hv-core', 'arch/boot.rs', 'kernel_main', 'unsafe-block', 1)
+rc=1
+--- restored ---
+OK: 61 unsafe sites match the inventory exactly
+rc=0

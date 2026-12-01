@@ -1,0 +1,14 @@
+
+==== [10:59:53] G1 :: make build ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none
+    Finished `release` profile [optimized] target(s) in 0.00s
+[G1] exit=0
+
+==== [10:59:53] G5 :: timeout 20s make test-run ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none \
+	-p murus-platform-qemu-virt --features test-run
+    Finished `release` profile [optimized] target(s) in 0.01s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+make: *** [Makefile:74: test-run] 已终止
+[G5] exit=124

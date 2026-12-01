@@ -1,0 +1,17 @@
+=== A. CI 原文：相对 --manifest-path + grep '"forbids_unsafe": true' ===
+error: manifest_path:"crates/guest-stub/Cargo.toml" is not an absolute path. Please provide an absolute path.
+step_rc=1
+
+=== B. 绝对 --manifest-path，其余不变 ===
+     Removed 7 files, 9.5MiB total
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-e31da8f08c6a57f6/build_script_build-e31da8f08c6a57f6.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/build/murus-guest-stub-e31da8f08c6a57f6/build_script_build-e31da8f08c6a57f6","emit":"link"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/guest_stub-180b7e3169c37266.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"/home/nikos/Home/Documents/Hypervisor/murus/target/debug/deps/libguest_stub-180b7e3169c37266.rmeta","emit":"metadata"}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Scanning done
+step_rc=1
+
+=== C. 绝对路径 + 打印 JSON 中 forbids_unsafe 片段 ===
+27:"forbids_unsafe":true}}]

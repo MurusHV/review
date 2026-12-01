@@ -1,0 +1,11 @@
+=== unsafe_sites.py --sites | wc -l ===
+64
+=== head ===
+# crate	file	fn	kind	line
+hv-core	crates/hv-core/src/arch/boot.rs	kernel_main	unsafe-block	65
+hv-core	crates/hv-core/src/arch/context.rs	save_sysregs	unsafe-decl	24
+=== unsafe_check.py ===
+OK: 61 unsafe sites match the inventory exactly
+rc=0
+=== UNATTRIBUTED count ===
+3

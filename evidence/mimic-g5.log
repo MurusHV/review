@@ -1,0 +1,26 @@
+
+==== [11:01:28] G5 :: timeout 20s make test-run ====
+/home/nikos/.cargo/bin/cargo build --release --target aarch64-unknown-none \
+	-p murus-platform-qemu-virt --features test-run
+    Finished `release` profile [optimized] target(s) in 0.00s
+/usr/bin/qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu cortex-a72 -m 2048 -kernel target/aarch64-unknown-none/release/murus -nographic \
+	-semihosting-config enable=on,target=native
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=229129 cntpct=0x3ea03
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=443622 cntpct=0x53532
+[switch 3] vm=0 counter=747540 cntpct=0x68a75
+[switch 4] vm=1 counter=918830 cntpct=0x7a517
+[switch 5] vm=0 counter=1267306 cntpct=0x8df4c
+[switch 6] vm=1 counter=1444347 cntpct=0xa0d13
+[switch 7] vm=0 counter=1765507 cntpct=0xb407d
+[switch 8] vm=1 counter=1926340 cntpct=0xc5a93
+[switch 9] vm=0 counter=2244745 cntpct=0xd6acd
+[switch 10] vm=1 counter=2413741 cntpct=0xe77a5
+[switch 11] vm=0 counter=2787564 cntpct=0xfa09c
+[switch 12] vm=1 counter=2984854 cntpct=0x10d8b5
+[Murus] TEST PASS (switches = 12)
+[G5] exit=0

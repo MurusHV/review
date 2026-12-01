@@ -1,0 +1,30 @@
+inventory rows: 61
+categories: {'extern-asm-decl': 3, 'asm': 32, 'macro-template': 2, 'raw-ptr': 14, 'mmio': 10}
+kinds: {'unsafe-block': 38, 'unsafe-decl': 23}
+
+[A] rows whose fn has no '# Safety' section: 14
+  hv-core arch/boot.rs kernel_main unsafe-block#1  <- no '# Safety' doc section
+  hv-core boot.rs halt unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt gic.rs read_mmio32 unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt gic.rs write_mmio32 unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt lib.rs init_interrupts unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt lib.rs on_el2_timer_irq unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt lib.rs timer_reload unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt lib.rs read_cntpct unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt lib.rs semihosting_exit unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt main.rs murus_early_abort unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt main.rs murus_platform_run unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt main.rs murus_platform_run unsafe-block#2  <- no '# Safety' doc section
+  platform-qemu-virt timer.rs cntfrq unsafe-block#1  <- no '# Safety' doc section
+  platform-qemu-virt uart.rs putc unsafe-block#1  <- no '# Safety' doc section
+
+[B] UNATTRIBUTED rows pointing at 'self # Safety': 0
+
+[C] extern-asm-decl rows whose line has neither 'extern' nor 'asm': 3
+  hv-core arch/boot.rs kernel_main#1: unsafe { murus_platform_run() }
+  platform-qemu-virt main.rs murus_platform_run#1: unsafe { platform_qemu_virt::uart::init() };
+  platform-qemu-virt main.rs murus_platform_run#2: unsafe { murus_hv_core::boot::run(&QEMU_VIRT) }
+
+[D] macro call sites in arch/sysregs.rs: mrs! 5  msr! 0 (inventory claims 24/20)
+  expansion claim: arch/sysregs.rs#1 unsafe-block -> mrs! 24
+  expansion claim: arch/sysregs.rs#2 unsafe-block -> msr! 20

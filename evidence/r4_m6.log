@@ -1,0 +1,12 @@
+=== M6: TEST PASS 分支 exit(0) -> exit(4)，验证 QEMU 是否把半主机退出码传回（bash 下取 $?，不经管道） ===
+--- baseline: 当前二进制仍是 exit(4) 版本 ---
+qemu_rc=4
+[switch 11] vm=0 counter=2604554 cntpct=0xf5272
+[switch 12] vm=1 counter=2855588 cntpct=0x10686e
+[Murus] TEST PASS (switches = 12)
+--- control: 把 exit(4) 改回 exit(0) 重建后同一命令 ---
+    Finished `release` profile [optimized] target(s) in 0.27s
+qemu_rc=0
+[switch 11] vm=0 counter=2091100 cntpct=0x107735
+[switch 12] vm=1 counter=2316400 cntpct=0x11862d
+[Murus] TEST PASS (switches = 12)

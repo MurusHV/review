@@ -1,0 +1,19 @@
+=== N-11：加一个无文档 pub fn，clippy（同 CI 的 host 命令）应报 missing documentation ===
+--- with undocumented pub fn ---
+    Checking murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut/crates/hv-core)
+error: missing documentation for a function
+  --> crates/hv-core/src/lib.rs:48:1
+   |
+48 | pub fn r4_undoc() {}
+   | ^^^^^^^^^^^^^^^^^
+   |
+   = note: requested on the command line with `-D missing-docs`
+
+error: could not compile `murus-hv-core` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `murus-hv-core` (lib test) due to 1 previous error
+clippy_rc=101
+--- restored ---
+    Checking murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut/crates/hv-core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+clippy_rc=0

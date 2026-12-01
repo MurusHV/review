@@ -1,0 +1,7 @@
+=== M1: 删除 switch_next() 中的 timer_reload() 后（副本），用 CI 同款 awk 判 ===
+--- 被删后日志（r4_m1.log）---
+counter not strictly increasing for vm=0 (last=254526, now=254526)
+awk_rc=1
+
+--- 对照：正常日志（r4_normal.out）---
+awk_rc=0
