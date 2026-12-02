@@ -1,0 +1,1 @@
+category 'extern-asm-decl' but source line lacks extern/asm: 'unsafe { murus_platform_run() }'

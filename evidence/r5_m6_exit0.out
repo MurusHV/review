@@ -1,0 +1,22 @@
+building test-run feature ...
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut5/crates/platform-qemu-virt)
+   Compiling murus-hv-core v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut5/crates/hv-core)
+    Finished `release` profile [optimized] target(s) in 0.39s
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut5/crates/guest-stub)
+    Finished `release` profile [optimized] target(s) in 0.15s
+injecting at guest_loop = 0x5000000c (offset 0x000000000000000c)
+starting QEMU (paused, gdb stub on :1234) ...
+--- serial log (/tmp/murus-inject.6Cp4yp.log) ---
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=0 cntpct=0x3b29b reload=0x0..0x0
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=277005 cntpct=0x513d4 reload=0x41075..0x41731
+[Murus] guest fault vm0 ec=0x24 esr=0x93d48005 elr=0x5000000c far=0x10000000 hpfar=0x100000
+[switch 3] vm=0 counter=12 cntpct=0x71702 reload=0x5609b..0x561d4
+[switch 4] vm=1 counter=653281 cntpct=0x8415b reload=0x73fb7..0x74174
+[Murus] TEST FAIL (vm halted = 0x1, switches = 3)
+--------------------------
+FAIL: expected QEMU exit 4 (guest fault), got 0

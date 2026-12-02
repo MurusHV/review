@@ -1,0 +1,6 @@
+building test-run feature ...
+   Compiling murus-platform-qemu-virt v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut5/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.39s
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut5/crates/guest-stub)
+    Finished `release` profile [optimized] target(s) in 0.13s
+error: guest_loop symbol not found in /home/nikos/Home/Documents/Hypervisor/.firecrawl/rc/mut5/target/aarch64-unknown-none/release/guest-stub

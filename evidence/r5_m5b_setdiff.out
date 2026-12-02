@@ -1,0 +1,3 @@
+SITES IN CODE BUT NOT IN INVENTORY:
+  ('hv-core', 'arch/context.rs', 'save_sysregs', 'unsafe-decl', 1)
+FAIL: 61 code sites vs 60 inventory rows

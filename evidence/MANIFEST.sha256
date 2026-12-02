@@ -11,6 +11,10 @@
 # 2026-12-01 11:23 变更（第四轮核实 develop @ 6836414）：新增 27 件 —— 26 件 r4_*／mimic_* 取证产物
 #   （含 5 个可复跑脚本／awk）＋ evidence/r4_tally.sh（汇总复算，CAL-06 落成物）；
 #   同步更新 evidence/README.md 与本仓库 README.md 的计数与说明。项数 62 → 89（evidence/ 87 ＋ method/ 2）。
+# 2026-12-02 09:38 变更（第五轮核实 develop @ a1efb21）：新增 10 件 —— 9 件 r5_* 取证产物
+#   （G5／G5b 实跑 stdout、geiger 正向 JSON、rc 断言与白名单／category／集合差／退出码反向注入、
+#   deny licenses 离线输出）＋ evidence/r5_tally.sh（汇总复算，12 项期望全 ok）；
+#   同步更新 evidence/README.md 与本仓库 README.md 的计数与说明。项数 89 → 99（evidence/ 97 ＋ method/ 2）。
 ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
 5d43b0a76c827a9304b199c2219b79cf6bc5973c3dd1f1e37f2a0871b1216b05  evidence/ARM-SPEC-POINTERS.md
 2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
@@ -76,7 +80,17 @@ a2a32c2c71520203dbdddfc0e273512501468b67b6bf7a4d747a882d2321987f  evidence/r4_n1
 492221ae4c609d4be9de427750204eb548de48ae5072757d99014a8f4ccf2c6b  evidence/r4_r3base_sites.txt
 24a5b720b9da610340bd449ab84b4fa1e87fcb7524282da192c840f62b6464c1  evidence/r4_sites.tsv
 948d6285834440756c0a09da417da0c898de2e2dbcc3991476b04bdaa114ba5b  evidence/r4_tally.sh
-2c3ed5cb565f84ed9a6456d0f6d828e124b0b2cc779db98e8cb591dd7509dd2a  evidence/README.md
+59c3c2c2d5822df6c0a98b3cdc5a3755e361fedf41eab2f703cd955ffb09c427  evidence/r5_deny_licenses_offline.log
+95e33ac772f9b914dc3ffae9913de821cd6e4d8f8bac10c76bc98c0aa570eeb8  evidence/r5_geiger_guest.json
+264d8773f7678c0ce1188d8241ce5be430ad8c2cbed95a96306357ca15f8f1f0  evidence/r5_inject.out
+ec8cdb87a5355bb8ac98803191650834999c2b0b404f5e3e9d35dc96e2aa611d  evidence/r5_m2_global_removed.out
+c91a6574acf9edc76ef79e530977546d14f02b377fbd8355a07a50415a34e66e  evidence/r5_m2b_symbol_renamed.out
+be0ad581730db080b71aba0a4eb245d28453c4857a6d4c109a87f49aaf5cd209  evidence/r5_m5_category.out
+8d64f0fd9c11fcf63169033a32638b59eee758d6decf94a07217bdc33b218e0a  evidence/r5_m5b_setdiff.out
+7584e4d67aaca4b45aacb1cd487c5cb7529b01449d58e9064e8ff46d7d1b5584  evidence/r5_m6_exit0.out
+9883b7f1c5fa95975144ad401c05e052fb4ebac8d3c982ea38240627c5738a74  evidence/r5_normal.out
+c0b03427c5acb8c19355d9113e0e28edb9773359dd18b116aef813ef81065cc0  evidence/r5_tally.sh
+5f052d64e76101c28898a89d5d1ee950c4e39533fbce63a86392633a4ada05de  evidence/README.md
 d0ecebce2a5d3b42020b34c920cf5ff7ad491d99038a2e9307533b83aff27ced  evidence/reuse-lint.out
 4c1e52a8fb5afa2c37c25c28ccccdc94775122a478385c6370efca209605187f  evidence/run1.out
 fec7d7d2733ec75dea9bc09d2e8761103bb6fa5acb5747c84317633931fa836d  evidence/run2.out
@@ -163,6 +177,16 @@ d8d91255efc3fa8d6ac0251b404b317753730b9c9c441c0da787119f17ab7d1b  method/code-re
 # evidence/r4_r3base_sites.txt  <-  .firecrawl/rc/r4_r3base_sites.txt
 # evidence/r4_sites.tsv  <-  .firecrawl/rc/r4_sites.tsv
 # evidence/r4_tally.sh  <-  主会话撰写（无外部原件；findings §1 的 CAL-06 落成物）
+# evidence/r5_deny_licenses_offline.log  <-  .firecrawl/rc/r5_deny2.log
+# evidence/r5_geiger_guest.json  <-  .firecrawl/rc/r5_geiger_guest.json
+# evidence/r5_inject.out  <-  主会话实跑 stdout（make test-inject；无外部原件，命令与输出见 gates/20261202-a1efb21.log G5b 段）
+# evidence/r5_m2_global_removed.out  <-  .firecrawl/rc/r5_m2.log
+# evidence/r5_m2b_symbol_renamed.out  <-  .firecrawl/rc/r5_m2b.log
+# evidence/r5_m5_category.out  <-  .firecrawl/rc/r5_m5.out
+# evidence/r5_m5b_setdiff.out  <-  .firecrawl/rc/r5_m5b.out
+# evidence/r5_m6_exit0.out  <-  .firecrawl/rc/r5_m6_exit0.log
+# evidence/r5_normal.out  <-  主会话实跑 stdout（make test-run；无外部原件，命令与输出见 gates/20261202-a1efb21.log G5 段）
+# evidence/r5_tally.sh  <-  主会话撰写（无外部原件；CAL-06 落成物）
 # evidence/mimic-g1g5.log  <-  .firecrawl/rc/mimic-g1g5.log
 # evidence/mimic-g5.log  <-  .firecrawl/rc/mimic-g5.log
 # evidence/reuse-lint.out  <-  .firecrawl/rc/reuse-lint.out

@@ -1,0 +1,7 @@
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/nikos/Home/Documents/Hypervisor/murus/deny.toml:26:6
+   │
+26 │     "MIT",
+   │      ━━━ unmatched license allowance
+
+licenses ok

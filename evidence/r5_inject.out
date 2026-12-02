@@ -1,0 +1,23 @@
+tools/inject-stage2-fault.sh
+building test-run feature ...
+    Finished `release` profile [optimized] target(s) in 0.00s
+   Compiling murus-guest-stub v0.1.0 (/home/nikos/Home/Documents/Hypervisor/murus/crates/guest-stub)
+    Finished `release` profile [optimized] target(s) in 0.16s
+injecting at guest_loop = 0x5000000c (offset 0x000000000000000c)
+starting QEMU (paused, gdb stub on :1234) ...
+--- serial log (/tmp/murus-inject.eG7qIX.log) ---
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=0 cntpct=0x553b7 reload=0x0..0x0
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=153871 cntpct=0x736ce reload=0x63674..0x640c7
+[switch 3] vm=0 counter=12 cntpct=0x8a8c0 reload=0x7a297..0x7a3a4
+[switch 4] vm=1 counter=427514 cntpct=0xa000a reload=0x900a9..0x902cb
+[Murus] guest fault vm0 ec=0x24 esr=0x93d48005 elr=0x5000000c far=0x10000000 hpfar=0x100000
+[switch 5] vm=0 counter=12 cntpct=0xb3f9b reload=0xa6957..0xa6aeb
+[switch 6] vm=1 counter=707296 cntpct=0xcb701 reload=0xbb904..0xbba67
+[Murus] TEST FAIL (vm halted = 0x1, switches = 5)
+--------------------------
+PASS: injected stage-2 fault surfaced as guest fault + TEST FAIL
