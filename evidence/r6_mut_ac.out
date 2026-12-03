@@ -1,0 +1,4 @@
+M-a singular-build: all=46 col0=28 ind4=18 sing=1
+restored: all=47 col0=28 ind4=19 sing=0
+M-c delete-handler-segment: all=46 col0=27 ind4=19 sing=0
+restored: all=47 col0=28 ind4=19 sing=0

@@ -1,0 +1,22 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+   Doc-tests murus_hv_core
+crates/hv-core/src/partition.rs - partition::Access::s2ap_bits (line 39): test
+crates/hv-core/src/partition.rs - partition::Partition::code_addr (line 140): test
+crates/hv-core/src/partition.rs - partition::Partition::counter_addr (line 116): test
+crates/hv-core/src/partition.rs - partition::Partition::guest_stack_addr (line 152): test
+crates/hv-core/src/partition.rs - partition::Partition::ipc_addr (line 128): test
+crates/hv-core/src/partition.rs - partition::Partition::is_2m_aligned (line 102): test
+crates/hv-core/src/platform.rs - platform::MemoryLayout::validate (line 36): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::current (line 43): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::new (line 27): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::pick_next_live (line 73): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::record_switch (line 97): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::should_exit (line 117): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::switches (line 54): test
+crates/hv-core/src/stage2.rs - stage2::Stage2Builder::build (line 113): test
+crates/hv-core/src/vm.rs - vm::GuestContext::new_entry (line 169): test
+crates/hv-core/src/vm.rs - vm::VmId::index (line 62): test
+crates/hv-core/src/vm.rs - vm::VmId::next (line 47): test
+crates/hv-core/src/vm.rs - vm::VmId::vmid (line 32): test
+
+18 tests, 0 benchmarks

@@ -15,6 +15,10 @@
 #   （G5／G5b 实跑 stdout、geiger 正向 JSON、rc 断言与白名单／category／集合差／退出码反向注入、
 #   deny licenses 离线输出）＋ evidence/r5_tally.sh（汇总复算，12 项期望全 ok）；
 #   同步更新 evidence/README.md 与本仓库 README.md 的计数与说明。项数 89 → 99（evidence/ 97 ＋ method/ 2）。
+# 2026-12-03 15:50 变更（第六轮核实 develop @ 6bc9193）：新增 6 件 —— 5 件 r6_* 取证产物
+#   （M-a／M-c 与 M-b 反向注入输出、make test-inject 全输出、guest-stub ASCII／JSON geiger 对照、
+#   deny licenses 离线输出）＋ evidence/r6_tally.sh（汇总复算，17 项期望全 ok）；
+#   同步更新 evidence/README.md 与本仓库 README.md 的计数与说明。项数 99 → 105（evidence/ 103 ＋ method/ 2）。
 ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
 5d43b0a76c827a9304b199c2219b79cf6bc5973c3dd1f1e37f2a0871b1216b05  evidence/ARM-SPEC-POINTERS.md
 2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
@@ -90,7 +94,13 @@ be0ad581730db080b71aba0a4eb245d28453c4857a6d4c109a87f49aaf5cd209  evidence/r5_m5
 7584e4d67aaca4b45aacb1cd487c5cb7529b01449d58e9064e8ff46d7d1b5584  evidence/r5_m6_exit0.out
 9883b7f1c5fa95975144ad401c05e052fb4ebac8d3c982ea38240627c5738a74  evidence/r5_normal.out
 c0b03427c5acb8c19355d9113e0e28edb9773359dd18b116aef813ef81065cc0  evidence/r5_tally.sh
-5f052d64e76101c28898a89d5d1ee950c4e39533fbce63a86392633a4ada05de  evidence/README.md
+59c3c2c2d5822df6c0a98b3cdc5a3755e361fedf41eab2f703cd955ffb09c427  evidence/r6_deny_licenses_offline.log
+638f56303b23074a7a01f9d7edbe2834e5ea3e82f288b01618e4ac74b23de728  evidence/r6_geiger_ascii_json.out
+4b5229f7cb9642a959cdb3dfcbb25a534f371d84ab1295da9c13ab76b34e087d  evidence/r6_inject.out
+797540baade3099295270bfe8ffd63803d98210497b4c2c8a16a85b761dd05a0  evidence/r6_mut_ac.out
+8047b75ffa76867985091ce4fede28be445a0e93e5836abd49a82fe9d7c0d98f  evidence/r6_mut_b.out
+cd684454cf3949b8544b73697f3f0867dcc809c85177e93218e9446c4b1f8245  evidence/r6_tally.sh
+01fbf504cae1a2364519cb4eef7553f10784609274834692c05e16b795aa3bca  evidence/README.md
 d0ecebce2a5d3b42020b34c920cf5ff7ad491d99038a2e9307533b83aff27ced  evidence/reuse-lint.out
 4c1e52a8fb5afa2c37c25c28ccccdc94775122a478385c6370efca209605187f  evidence/run1.out
 fec7d7d2733ec75dea9bc09d2e8761103bb6fa5acb5747c84317633931fa836d  evidence/run2.out
@@ -187,6 +197,12 @@ d8d91255efc3fa8d6ac0251b404b317753730b9c9c441c0da787119f17ab7d1b  method/code-re
 # evidence/r5_m6_exit0.out  <-  .firecrawl/rc/r5_m6_exit0.log
 # evidence/r5_normal.out  <-  主会话实跑 stdout（make test-run；无外部原件，命令与输出见 gates/20261202-a1efb21.log G5 段）
 # evidence/r5_tally.sh  <-  主会话撰写（无外部原件；CAL-06 落成物）
+# evidence/r6_deny_licenses_offline.log  <-  主会话实跑 stdout（无外部原件；命令与结果见 findings/20261203-round6-develop-verification.md §5 G9a 行）
+# evidence/r6_geiger_ascii_json.out  <-  主会话实跑 stdout（无外部原件；ASCII 与 JSON 判定命令见 findings §2.1 与 handoff-20261203-round6.md §3）
+# evidence/r6_inject.out  <-  .firecrawl/rc/r6_inject.out（make test-inject 全输出）
+# evidence/r6_mut_ac.out  <-  主会话实跑输出（.firecrawl/rc/mut6.py；无外部原件）
+# evidence/r6_mut_b.out  <-  主会话实跑输出（.firecrawl/rc/mut6b.py ＋ cargo 副本；无外部原件）
+# evidence/r6_tally.sh  <-  主会话撰写（无外部原件；CAL-06 落成物）
 # evidence/mimic-g1g5.log  <-  .firecrawl/rc/mimic-g1g5.log
 # evidence/mimic-g5.log  <-  .firecrawl/rc/mimic-g5.log
 # evidence/reuse-lint.out  <-  .firecrawl/rc/reuse-lint.out
