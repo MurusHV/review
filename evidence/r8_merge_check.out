@@ -1,0 +1,151 @@
+2026-12-03 21:01:48 +0800
+
+== 1. 分支/HEAD/标签 ==
+$ git status --porcelain -uall
+?? tools/__pycache__/unsafe_sites.cpython-310.pyc
+
+$ git branch --show-current
+main
+
+$ git log --oneline -5 --decorate
+e11b08b (HEAD -> main, tag: v0.2.0, origin/main, origin/HEAD) Merge branch 'release/0.2.0'
+19baa86 chore(release): bump version to 0.2.0
+8db2131 fix: stop the fault-injection regression from racing the 12-switch budget
+588d9e6 docs: align README/CONTRIBUTING/NOTES with the current repository
+0628e91 fix: close round-6 review (N-29 delivery evidence, N-30 text precision)
+
+$ git tag -l
+v0.1.0
+v0.2.0
+
+
+== 2. merge 结构 ==
+$ git rev-parse HEAD
+e11b08b3c9cef25c12b005112251c13cf639ee31
+
+$ git rev-parse HEAD^1 HEAD^2
+758a31147b9ecba33286154b50718c6504ee81b6
+19baa868079adf44cc0a498378f6bccb4b7777f6
+
+$ git diff 19baa86 e11b08b --stat
+
+$ git diff 714b670 e11b08b --stat
+
+0628e91 是 e11b08b 祖先 = yes
+tag
+$ git rev-parse v0.2.0^{}
+e11b08b3c9cef25c12b005112251c13cf639ee31
+
+$ git rev-parse v0.1.0
+758a31147b9ecba33286154b50718c6504ee81b6
+
+
+== 3. release 三提交净改动面（0628e91..e11b08b）==
+$ git diff 0628e91 e11b08b --stat
+ CHANGELOG.md                 | 58 ++++++++++++++++++++++++++++
+ CONTRIBUTING.md              | 61 ++++++++++++++++++++++++------
+ Cargo.lock                   |  6 +--
+ Cargo.toml                   |  2 +-
+ Makefile                     |  3 +-
+ NOTES.md                     |  2 +-
+ README.md                    | 90 +++++++++++++++++++++++++++++++++-----------
+ doc/toolchain-setup.md       |  9 +++++
+ tools/inject-stage2-fault.sh | 14 +++++--
+ 9 files changed, 201 insertions(+), 44 deletions(-)
+
+$ git diff 0628e91 e11b08b --name-only -- .github crates tools doc/requirements.md
+tools/inject-stage2-fault.sh
+
+（上面若为空 = release 未触碰 crates/、doc/requirements.md、tools/ 与 CI）
+$ git diff 0628e91 e11b08b -- .github crates tools doc/requirements.md
+diff --git a/tools/inject-stage2-fault.sh b/tools/inject-stage2-fault.sh
+index 7a48e7f..7f2fa55 100755
+--- a/tools/inject-stage2-fault.sh
++++ b/tools/inject-stage2-fault.sh
+@@ -8,7 +8,13 @@
+ # Mechanism: the guest stub's LOOP reads its counter through `x19`. This script
+ # breaks at the `guest_loop` symbol (resolved from the guest-stub ELF, not a
+ # hard-coded address), rewrites `x19` to an unmapped IPA (0x10000000), and
+-# resumes. The next `ldr` then faults with a stage-2 translation fault, which
++# resumes.
++#
++# The breakpoint is ignored for the first 2 hits, not more: every gdb stop is a
++# round trip that costs roughly one 1 ms quantum, and `test-run` has a fixed
++# 12-switch budget. Ignoring 12 hits made the injection race the deterministic
++# exit (observed once: the run printed TEST PASS and exited 0 before the 13th
++# hit). 2 hits still prove the guest loop is genuinely executing. The next `ldr` then faults with a stage-2 translation fault, which
+ # must surface as:
+ #
+ #   [guest fault] ...        (the fatal-event evidence line)
+@@ -91,14 +97,14 @@ GUEST_LOOP_ADDR="$(printf '0x%x' $((VM0_BASE_HEX + GUEST_LOOP_OFF)))"
+ echo "injecting at guest_loop = $GUEST_LOOP_ADDR (offset $GUEST_LOOP_OFF)" >&2
+ 
+ # GDB batch script: connect to the paused CPU, arm a hardware breakpoint at the
+-# guest LOOP, ignore the first 12 hits (so the guest is genuinely running), then
+-# corrupt x19 on the 13th and resume.
++# guest LOOP, ignore the first 2 hits (so the guest is genuinely running), then
++# corrupt x19 on the 3rd and resume.
+ cat > "$GDB_SCRIPT" <<EOF
+ set pagination off
+ set confirm off
+ target remote localhost:1234
+ hbreak *$GUEST_LOOP_ADDR
+-ignore 1 12
++ignore 1 2
+ continue
+ set \$x19 = 0x10000000
+ delete breakpoints
+
+
+== 4. 版本串 ==
+$ grep -n ^version Cargo.toml
+26:version = "0.2.0"
+
+$ grep -n version = "0\. Cargo.lock
+7:version = "0.2.0"
+11:version = "0.2.0"
+15:version = "0.2.0"
+
+$ grep -c 0\.1\.0 Cargo.toml Cargo.lock
+Cargo.toml:0
+Cargo.lock:0
+
+
+== 5. E1 三口径与 §6.1 表 ==
+all=47 col0=28 ind4=19 单数=0 中文=0 TAB=0
+$ env -u CARGO_BUILD_TARGET cargo test --doc --workspace -- --list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+   Doc-tests murus_hv_core
+crates/hv-core/src/partition.rs - partition::Access::s2ap_bits (line 39): test
+crates/hv-core/src/partition.rs - partition::Partition (line 64): test
+crates/hv-core/src/partition.rs - partition::Partition::code_addr (line 140): test
+crates/hv-core/src/partition.rs - partition::Partition::counter_addr (line 116): test
+crates/hv-core/src/partition.rs - partition::Partition::guest_stack_addr (line 152): test
+crates/hv-core/src/partition.rs - partition::Partition::ipc_addr (line 128): test
+crates/hv-core/src/partition.rs - partition::Partition::is_2m_aligned (line 102): test
+crates/hv-core/src/platform.rs - platform::MemoryLayout::validate (line 36): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::current (line 43): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::new (line 27): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::pick_next_live (line 73): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::record_switch (line 97): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::should_exit (line 117): test
+crates/hv-core/src/scheduler.rs - scheduler::Scheduler::switches (line 54): test
+crates/hv-core/src/stage2.rs - stage2::Stage2Builder::build (line 113): test
+crates/hv-core/src/vm.rs - vm::GuestContext::new_entry (line 169): test
+crates/hv-core/src/vm.rs - vm::VmId::index (line 62): test
+crates/hv-core/src/vm.rs - vm::VmId::next (line 47): test
+crates/hv-core/src/vm.rs - vm::VmId::vmid (line 32): test
+
+19 tests, 0 benchmarks
+   Doc-tests platform_qemu_virt
+0 tests, 0 benchmarks
+
+
+== 6. 门禁关键断言（ci.yml 计数）==
+forbids_unsafe=3 unsafe_check=2 test-inject=2 TEST_PASS=2
+$ python3 tools/unsafe_check.py
+OK: 61 unsafe sites match the inventory exactly
+
+
+== 7. 措辞抽查（N-30 修复在 main 树）==
+三条grep命令=1 ExercisedBy=0 DefensivePath=1 lowerDefensive=1

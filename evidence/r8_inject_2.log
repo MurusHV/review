@@ -1,0 +1,21 @@
+tools/inject-stage2-fault.sh
+using gdb: /usr/bin/gdb-multiarch
+building test-run feature ...
+    Finished `release` profile [optimized] target(s) in 0.00s
+    Finished `release` profile [optimized] target(s) in 0.00s
+injecting at guest_loop = 0x5000000c (offset 0x000000000000000c)
+starting QEMU (paused, gdb stub on :1234) ...
+--- serial log (/tmp/murus-inject.Wy8So2.log) ---
+[Murus] Type-1 hypervisor booting (Phase 0)
+[Murus] running at EL2 on aarch64
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[hypercall] vm0 LOG 0x50001000
+[switch 1] vm=0 counter=0 cntpct=0x4a99b reload=0x0..0x0
+[hypercall] vm1 LOG 0x60001000
+[switch 2] vm=1 counter=145212 cntpct=0x6a98e reload=0x5a6ff..0x5b1b4
+[Murus] guest fault vm0 ec=0x24 esr=0x93d48005 elr=0x5000000c far=0x10000000 hpfar=0x100000
+[switch 3] vm=0 counter=2 cntpct=0x87421 reload=0x712ec..0x714c6
+[switch 4] vm=1 counter=403763 cntpct=0x9c995 reload=0x8c9a4..0x8cc1f
+[Murus] TEST FAIL (vm halted = 0x1, switches = 3)
+--------------------------
+PASS: injected stage-2 fault surfaced as guest fault + TEST FAIL
