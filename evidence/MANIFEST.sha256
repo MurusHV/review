@@ -19,6 +19,10 @@
 #   （M-a／M-c 与 M-b 反向注入输出、make test-inject 全输出、guest-stub ASCII／JSON geiger 对照、
 #   deny licenses 离线输出）＋ evidence/r6_tally.sh（汇总复算，17 项期望全 ok）；
 #   同步更新 evidence/README.md 与本仓库 README.md 的计数与说明。项数 99 → 105（evidence/ 103 ＋ method/ 2）。
+# 2026-12-03 20:35 变更（第七轮核实 develop @ 0628e91）：新增 2 件 —— evidence/r7_mut_doc.out（M-p／M-q／M-r
+#   文案项反向注入：§6.3 首句、§6.2 trap 行、boot.rs lower 段各改回旧句 ⇒ 断言红、恢复 ⇒ 绿）
+#   ＋ evidence/r7_tally.sh（汇总复算，15 项期望全 ok）；同步更新 evidence/README.md 哈希。
+#   项数 105 → 107（evidence/ 105 ＋ method/ 2）。
 ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
 5d43b0a76c827a9304b199c2219b79cf6bc5973c3dd1f1e37f2a0871b1216b05  evidence/ARM-SPEC-POINTERS.md
 2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
@@ -100,7 +104,9 @@ c0b03427c5acb8c19355d9113e0e28edb9773359dd18b116aef813ef81065cc0  evidence/r5_ta
 797540baade3099295270bfe8ffd63803d98210497b4c2c8a16a85b761dd05a0  evidence/r6_mut_ac.out
 8047b75ffa76867985091ce4fede28be445a0e93e5836abd49a82fe9d7c0d98f  evidence/r6_mut_b.out
 cd684454cf3949b8544b73697f3f0867dcc809c85177e93218e9446c4b1f8245  evidence/r6_tally.sh
-01fbf504cae1a2364519cb4eef7553f10784609274834692c05e16b795aa3bca  evidence/README.md
+43b4f1688d984534710a93dbedd1a35a04490c78f2848bbcd6289cac799fbf04  evidence/r7_mut_doc.out
+841556a9258f36f6fc4dac117331edc6baf735b4b9576efe4c62f0251354545b  evidence/r7_tally.sh
+7dfbc1dbc3ad4b8ec090e90c46442d14117d7ee31ea0187c463e78eb53260402  evidence/README.md
 d0ecebce2a5d3b42020b34c920cf5ff7ad491d99038a2e9307533b83aff27ced  evidence/reuse-lint.out
 4c1e52a8fb5afa2c37c25c28ccccdc94775122a478385c6370efca209605187f  evidence/run1.out
 fec7d7d2733ec75dea9bc09d2e8761103bb6fa5acb5747c84317633931fa836d  evidence/run2.out
@@ -203,6 +209,8 @@ d8d91255efc3fa8d6ac0251b404b317753730b9c9c441c0da787119f17ab7d1b  method/code-re
 # evidence/r6_mut_ac.out  <-  主会话实跑输出（.firecrawl/rc/mut6.py；无外部原件）
 # evidence/r6_mut_b.out  <-  主会话实跑输出（.firecrawl/rc/mut6b.py ＋ cargo 副本；无外部原件）
 # evidence/r6_tally.sh  <-  主会话撰写（无外部原件；CAL-06 落成物）
+# evidence/r7_mut_doc.out  <-  主会话实跑输出（.firecrawl/rc/r7_mut_doc.py；无外部原件；三变异与恢复见 findings/20261203-round7-develop-verification.md §3）
+# evidence/r7_tally.sh  <-  主会话撰写（无外部原件；CAL-06 落成物）
 # evidence/mimic-g1g5.log  <-  .firecrawl/rc/mimic-g1g5.log
 # evidence/mimic-g5.log  <-  .firecrawl/rc/mimic-g5.log
 # evidence/reuse-lint.out  <-  .firecrawl/rc/reuse-lint.out

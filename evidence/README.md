@@ -3,7 +3,7 @@
 这些文件原先散在分析工作区的 `.firecrawl/rc/`（不在任何 git 仓库内，会话结束即可能丢失）。本目录是它们的**交付副本**，逐文件的仓库内路径 ← 原始路径映射见 [MANIFEST.sha256](MANIFEST.sha256) 尾部。
 
 ```sh
-# 在仓库根校验（105 项 ＝ evidence/ 103 项〔101 件产物 ＋ 2 份说明〕 ＋ method/ 2  项；总体积与重算时刻见 ../README.md §4；本 MANIFEST 自身不计入）
+# 在仓库根校验（107 项 ＝ evidence/ 105 项〔103 件产物 ＋ 2 份说明〕 ＋ method/ 2  项；总体积与重算时刻见 ../README.md §4；本 MANIFEST 自身不计入）
 sha256sum -c evidence/MANIFEST.sha256
 ```
 
@@ -23,7 +23,8 @@ sha256sum -c evidence/MANIFEST.sha256
 | `r3_tally.sh` | 汇总数复算脚本（CAL-06 的落成物）：从 `findings/20261130-round3-develop-verification.md` 的 §2／§2.1／§4 三张表判定列统计，并与 §1 的 8 个期望值逐条对照 | 该报告 §1 的全部汇总数字；以及 §7 CAL-06 记录的两个探针坑（`awk -v` 降级 `\|`、全文匹配越界到其他小节） |
 | `r4_*`（26 件）＋ `mimic-g5.log`／`mimic-g1g5.log` | **第四轮修复核实（develop @ 6836414）**：正常与注入运行输出、M1／M2／M6 反向注入、C2 与 N-11 注入、F4 四态与 evidence 置空、探针与清单审计（14 行指空、3 行 category 错配）、CI 硬门 1 复跑与 geiger JSON、`-m 1024` 对照、2214a47 基线复跑（56）、执行器二分日志。`r4_tally.sh` 为该轮汇总复算（10 项期望全 ok） | findings/20261201-round4-develop-verification.md 各节与 §7 CAL-09～CAL-13；N-12～N-24 |
 | `r5_*`（10 件） | **第五轮修复核实（develop @ a1efb21）**：`r5_normal.out`／`r5_inject.out`＝G5／G5b 实跑 stdout（TEST PASS switches=12；注入 PASS＋QEMU rc=4 断言）；`r5_geiger_guest.json`＝硬门 1 正向 JSON（两向，坏样本见 `r5_geiger_guest_bad` 不入库）；`r5_m2*`／`r5_m5*`／`r5_m6_exit0.out`＝rc 断言、白名单／Safety／category／集合差、退出码三组反向注入输出；`r5_deny_licenses_offline.log`＝G9a licenses 离线绿；`r5_tally.sh`＝该轮汇总复算（12 项期望全 ok，含 §2.1 三列口径修正） | findings/20261202-round5-develop-verification.md §2／§5／§7 CAL-14～CAL-16；N-12～N-28 |
-| `r6_*`（6 件） | **第六轮修复核实（develop @ 6bc9193）**：`r6_mut_ac.out`／`r6_mut_b.out`＝M-a／M-c 与 M-b 反向注入计数（46/28/18、`--list` 18、46/27/19，恢复 47/28/19；变异均在隔离副本）；`r6_inject.out`＝`make test-inject` 全输出（using gdb-multiarch／guest fault ec=0x24／TEST FAIL switches=5／PASS）；`r6_geiger_ascii_json.out`＝guest-stub ASCII rc=1 与 JSON `forbids_unsafe` 判绿对照；`r6_deny_licenses_offline.log`＝G9a licenses 离线绿；`r6_tally.sh`＝该轮汇总复算（17 项期望全 ok） | findings/20261203-round6-develop-verification.md §2／§2.1／§3／§5／§7 CAL-17；N-29／N-30 |
+| `r6_*`（6 件） | **第六轮修复核实（develop @ 6bc9193）**：`r6_mut_ac.out`／`r6_mut_b.out`＝M-a／M-c 与 M-b 反向注入计数（46/28/18、`--list` 18、46/27/19，恢复 47/28/19；变异均在隔离副本）；`r6_inject.out`＝`make test-inject` 全输出（using gdb-multiarch／guest fault ec=0x24／TEST FAIL switches=5／PASS）；`r6_geiger_ascii_json.out`＝guest-stub ASCII rc=1 与 JSON `forbids_unsafe` 判绿对照；`r6_deny_licenses_offline.log`＝G9a licenses 离线绿；`r6_tally.sh`＝该轮汇总复算（17 项 期望全 ok） | findings/20261203-round6-develop-verification.md §2／§2.1／§3／§5 ／§7 CAL-17；N-29／N-30 |
+| `r7_*`（2 件） | **第七轮修复核实（develop @ 0628e91）**：`r7_mut_doc.out`＝M-p／M-q／M-r 文案项反向注入（§6.3 首句、§6.2 trap 行、`boot.rs` lower 段各改回旧句 ⇒ 断言红，恢复 ⇒ 绿；含 lower 段终态原文）；`r7_tally.sh`＝该轮汇总复算（15 项期望全 ok） | findings/20261203-round7-develop-verification.md §2／§3／§7 CAL-18；N-29／N-30 关闭 |
 | `r3_unsafe_density.py` | 答疑期新增的源码级落点／密度探针 v2（两个模式：`--density` 给函数口径密度，`--sites` 给逐处落点 TSV）。第一版漏了 4 个 `pub unsafe extern "C" fn`，已在 v2 修正并做反向注入自检（56→57→58→56） | findings §9.4；handoff §4.1 第 1 步；log §3 取证更正 15 |
 | `r3_unsafe_geiger_gap.md` | **F4 定案的取证主件**：geiger JSON 分桶读法、geiger 对 `guest-stub` 的真实漏检、探针 v1 自查出的漏检、三口径对照表、**56 行落点清单种子**（含 `UNATTRIBUTED` 2 行）、宏展开面 44、业界先例 5 条 | findings §9.1／§9.2／§9.3；handoff §4.1；log §3 取证更正 15／16／17 |
 | `geiger-aarch/*.md`、`geiger-aarch/*.err` | `cargo geiger` 在 `CARGO_BUILD_TARGET=aarch64-unknown-none` 下的真实报告 | **U-1** 闭合、F2／F4 |

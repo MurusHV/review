@@ -1,0 +1,40 @@
+== 正向基线 ==
+A1 §6.3 -> GREEN(has teeth) | A2 §6.2 -> GREEN(has teeth) | A3 boot -> GREEN(has teeth)
+
+== M-p（§6.3 改回旧句）==
+A1 -> RED(mutant killed)
+restore -> A1 GREEN
+
+== M-q（§6.2 trap 行改回旧句）==
+A2 -> RED(mutant killed)
+restore -> A2 GREEN
+
+== M-r（boot.rs lower 段改回旧句）==
+A3 -> RED(mutant killed)
+restore -> A3 GREEN
+
+== lower 段终态 ==
+/// # Examples
+/// Trap entry: wired into the lower-EL FIQ/SError vector. This is a defensive
+/// path: no test triggers it, so it has never run end-to-end; exercised only on
+/// hardware; no host-side doctest is possible.
+///
+/// # Safety
+/// Called by the vector-table assembly with `x0 = GuestContext pointer` and the
+/// GPRs already saved into `ctx.x`.
+#[no_mangle]
+pub unsafe extern "C" fn lower_unexpected_handler(ctx: *mut GuestContext) -> ! {
+    unsafe {
+        arch::context::save_sysregs(&mut *ctx);
+        let esr = arch::sysregs::read_esr();
+        let hv = hv();
+        hv.platform.puts("[Murus] unexpected lower-EL exception esr=");
+        put_hex(hv.platform, esr);
+        hv.platform.putc(b'\n');
+        hv.platform.exit(3);
+    }
+}
+
+/// Halts the core in a low-power loop (`wfi`, not a hot spin).
+///
+
