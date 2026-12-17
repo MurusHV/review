@@ -1,0 +1,11 @@
+# G0 反向自证：'Assert integration output' 的 run 块在旧/新 ci.yml 上的 bash -n
+# 目的：证明新增的 G0 能拦住 2026-12-16 GitHub 上真实失败的「注释撇号截断 awk 程序」类缺陷
+# 方法：review/gates/ci-extract.py 按同一解析规则提取，再 bash -n（不执行）
+# 被测：v0.2.0（含 switch's）vs main/v0.2.1（已修）
+--- v0.2.0 ---
+set -euo pipefail
+grep -q "running at EL2" /tmp/test-run.log
+grep -q "\[switch 1[01]\]" /tmp/test-run.log
+bash -n rc=2（失败行：/tmp/old-assert.sh: 行 33: `    if (match($0, /reload=0x[0-9a-fA-F]+\.\.0x[0-9a-fA-F]+/)) {'）
+--- main/v0.2.1 ---
+bash -n rc=0

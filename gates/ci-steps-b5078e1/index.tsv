@@ -1,0 +1,18 @@
+1	Install Rust toolchain (1.99.1 + aarch64-unknown-none)	dtolnay/rust-toolchain@stable	-
+2	Install QEMU, clang, and gdb-multiarch (system aarch64)	-	02-install-qemu-clang-and-gdb-multiarch-system-aarch64.sh
+3	Build hypervisor (cross-compile)	-	03-build-hypervisor-cross-compile.sh
+4	Clippy (cross, aarch64)	-	04-clippy-cross-aarch64.sh
+5	Clippy (host, hv-core all-targets)	-	05-clippy-host-hv-core-all-targets.sh
+6	Host unit tests	-	06-host-unit-tests.sh
+7	Doctests	-	07-doctests.sh
+8	fp-audit gate	-	08-fp-audit-gate.sh
+9	Integration test (make test-run)	-	09-integration-test-make-test-run.sh
+10	Assert integration output	-	10-assert-integration-output.sh
+11	Fault-injection regression (make test-inject)	-	11-fault-injection-regression-make-test-inject.sh
+12	cargo deny (license check)	EmbarkStudios/cargo-deny-action@v2	-
+13	Install cargo-geiger (pinned 0.14.0)	-	13-install-cargo-geiger-pinned-0-14-0.sh
+14	Unsafe audit (geiger, aarch64 target)	-	14-unsafe-audit-geiger-aarch64-target.sh
+15	Unsafe hard gate (guest-stub forbids unsafe)	-	15-unsafe-hard-gate-guest-stub-forbids-unsafe.sh
+16	Unsafe inventory set-equality (F4)	-	16-unsafe-inventory-set-equality-f4.sh
+17	Clean untracked files before REUSE	-	17-clean-untracked-files-before-reuse.sh
+18	REUSE lint	fsfe/reuse-action@v6	-

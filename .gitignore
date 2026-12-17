@@ -13,3 +13,6 @@ evidence/tval.txt
 # 编辑器/系统临时物
 *.swp
 .DS_Store
+
+# 前置门临时目录（run-gates.sh v2 的 TMP 工作区，可随时重建）
+gates/tmp-*/

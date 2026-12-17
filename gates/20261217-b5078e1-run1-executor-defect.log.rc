@@ -1,0 +1,15 @@
+G0-ci-syntax|0|ci.yml 全部 run 块 bash -n
+G1-build|0|ci.yml: Build hypervisor (cross-compile)
+G2-units|0|ci.yml: Host unit tests
+G3-doctests|0|ci.yml: Doctests
+G4-fp-audit|0|ci.yml: fp-audit gate
+G5-test-run|0|ci.yml: Integration test（stdin=/dev/null 修 pty 挂起）
+G6-CI-assert|0|ci.yml 断言块原文（grep+awk）
+G7a-clippy-cross|0|ci.yml: Clippy (cross, aarch64) 原参数
+G7a-r-clippy-release|0|本机补充：v1 沿用的 --release 交叉口径（CI 无此项）
+G7b-clippy-host|0|ci.yml: Clippy (host, hv-core all-targets)
+G9b-reuse|1|干净树 + 版本同源（action v6）
+G10-test-inject|0|ci.yml 步骤原文
+G11a-geiger-json|0|ci.yml 步骤原文
+G11b-unsafe-inventory|0|ci.yml 步骤原文
+G12-fmt-check|1|本机补充项：CI 无 cargo fmt --check 步骤
