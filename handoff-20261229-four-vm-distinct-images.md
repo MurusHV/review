@@ -1,7 +1,7 @@
 # 移交：4-VM 各自独立系统镜像（ADR-019 草案 + 里程碑 M6–M9）
 
 > 日期：2026-12-29。性质：目标级移交（不是 review 轮次，不派 N 编号；无门禁复跑结论）。
-> 依据工作区快照：`murus` develop `77f9315`、`guests` develop `d466787`、`service-vm` develop `aba1e38`、`docs` develop `624541e`。
+> 依据工作区快照：`murus` develop `40bd417`、`guests` develop `d466787`、`service-vm` develop `aba1e38`、`docs` develop `98d484d`（2026-12-30 核对：开发机强制推送重写历史后更新；`murus`/`docs` 树内容与 2026-12-29 快照相比无影响本移交的变更，`murus` 仅增 `.gitignore` 与 `Makefile` 的 `python-check`，`docs` 树相同）。
 > 附 ADR 草案：[`../doc/ADR-019-四VM四种独立系统镜像-草案.md`](../doc/ADR-019-四VM四种独立系统镜像-草案.md)（工作区起草区；成稿后合入 `docs/murus-archive/design/architecture-decisions.md` 的 ADR-019 节）。
 > 本文件只读引用 `murus`/`guests`/`service-vm`/`docs`，不修改它们；所有改动由开发机侧执行。
 
