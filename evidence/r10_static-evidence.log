@@ -1,0 +1,281 @@
+=== r10 静态度量/注释漂移证据（只读抓取） ===
+--- A) config-tool/src/lib.rs 头注释 1-15 ---
+     1	// SPDX-FileCopyrightText: 2026 Murus contributors
+     2	// SPDX-License-Identifier: Apache-2.0
+     3	//! Host-side configuration parser, validator, image wrapper and code
+     4	//! generator for Murus.
+     5	//!
+     6	//! # Behavior
+     7	//!
+     8	//! [`load`] parses a TOML configuration file, resolves symbolic VM names to
+     9	//! indices, wraps raw guest artifacts in the Murus image format (or accepts
+    10	//! pre-wrapped images), computes the FNV-1a 64 hash of the normalized TOML
+    11	//! source, and runs [`murus_hv_core::config::validate`] on the result.
+    12	//! [`generate`] additionally writes one `*.mimg` per VM and a
+    13	//! `murus_config.rs` module into the output directory, which the platform
+    14	//! crate includes with `include!`.
+    15	//!
+--- B) config-tool/src/lib.rs Loaded.inputs 注释 155-163 ---
+     1	pub struct Loaded {
+     2	    /// Generated static configuration.
+     3	    pub config: &'static Config,
+     4	    /// FNV-1a 64 hash of the normalized TOML source.
+     5	    pub hash: u64,
+     6	    /// Input files (config, stub, images) that should trigger a rebuild.
+     7	    pub inputs: Vec<PathBuf>,
+     8	}
+     9	
+--- C) config-tool/src/lib.rs 462 附近 ---
+        .get("vm")
+        .and_then(toml::Value::as_array)
+        .ok_or_else(|| Error::parse("missing [[vm]] entries"))?;
+    let mut vms: Vec<VmConfig> = Vec::with_capacity(vm_vals.len());
+    let inputs = vec![config_path.to_path_buf()];
+    for (i, value) in vm_vals.iter().enumerate() {
+        let ctx = format!("vm[{}]", i);
+        let t = table(value, &ctx)?;
+        let vm_name: &'static str =
+--- D) config-tool/src/lib.rs generate 落盘处（870-900） ---
+/// Returns [`Error`] on parse, validation, or I/O failure.
+///
+/// # Panics
+///
+/// Does not panic for valid inputs.
+///
+/// # Examples
+///
+/// No runnable example in documentation; covered by the crate's unit tests.
+pub fn generate(config_path: &Path, out_dir: &Path) -> Result<Summary, Error> {
+    let loaded = load(config_path)?;
+    fs::create_dir_all(out_dir)
+        .map_err(|e| Error::io(format!("cannot create {}: {}", out_dir.display(), e)))?;
+    let config = loaded.config;
+    let code = generate_code(config);
+    let cfg_path = out_dir.join("murus_config.rs");
+    fs::write(&cfg_path, code)
+        .map_err(|e| Error::io(format!("cannot write {}: {}", cfg_path.display(), e)))?;
+    Ok(Summary {
+        vms: config.vms.len(),
+        hash: loaded.hash,
+        inputs: loaded.inputs,
+    })
+}
+
+/// Renders the generated `murus_config.rs` source.
+///
+/// # Examples
+///
+/// No runnable example: code generation is covered by the crate's unit tests
+/// (which compile the generated text through `cargo build`).
+--- E) 全仓 *.mimg 字符串（config-tool 是否仍生成/读取） ---
+<WS>/murus/crates/config-tool/src/lib.rs:12://! [`generate`] additionally writes one `*.mimg` per VM and a
+<WS>/murus/crates/config-tool/src/lib.rs:1178:image = "guest-stub.mimg"
+<WS>/murus/crates/config-tool/src/lib.rs:1196:image = "guest-stub.mimg"
+<WS>/murus/crates/config-tool/src/lib.rs:1214:image = "guest-stub.mimg"
+<WS>/murus/crates/config-tool/src/lib.rs:1232:image = "guest-stub.mimg"
+--- F) platform-qemu-virt/build.rs 1-17 ---
+     1	// SPDX-FileCopyrightText: 2026 Murus contributors
+     2	// SPDX-License-Identifier: Apache-2.0
+     3	//! Build script for `murus-platform-qemu-virt`.
+     4	//!
+     5	//! Three jobs:
+     6	//! 1. The Ferrocene probe (same as every other crate).
+     7	//! 2. On `aarch64-unknown-none`, link the final hypervisor image with the
+     8	//!    absolute path of `linker.ld` (only for the `murus` bin, not the lib).
+     9	//! 3. On `aarch64-unknown-none`, build the `murus-guest-stub` blob, flatten
+    10	//!    it with `llvm-objcopy -O binary`, and wrap it in the Murus image format
+    11	//!    at `target/murus-images/guest-stub.mimg`.
+    12	//! 4. On `aarch64-unknown-none`, build the `murus-smmu-shim` blob the same way
+    13	//!    and wrap it at `target/murus-images/smmu-shim.mimg`. Scenario tooling
+    14	//!    loads these images into the configured staging sources before reset.
+    15	//!
+    16	//! The stub build is a nested `cargo build` into a private target directory so
+    17	//! it never contends with the parent build's lock. Both `$CARGO` and `$RUSTC`
+--- G) build.rs 80-120 ---
+     1	        .unwrap_or_else(|_| Path::new(manifest_dir).join("../..").join("target"));
+     2	    target.join("murus-images")
+     3	}
+     4	
+     5	/// Wraps a raw EL1 payload in the Murus image format.
+     6	fn wrap_image(raw: &Path, out: &Path) {
+     7	    let payload = fs::read(raw).expect("failed to read raw EL1 payload");
+     8	    let mut bytes = vec![0u8; murus_hv_core::image::IMAGE_HEADER_SIZE as usize + payload.len()];
+     9	    murus_hv_core::image::write_header(
+    10	        &mut bytes,
+    11	        murus_hv_core::image::IMAGE_KIND_BAREMETAL,
+    12	        payload.len() as u32,
+    13	        0,
+    14	        0,
+    15	        murus_hv_core::image::crc32(&payload),
+    16	    );
+    17	    bytes[murus_hv_core::image::IMAGE_HEADER_SIZE as usize..].copy_from_slice(&payload);
+    18	    fs::write(out, bytes).expect("failed to write wrapped EL1 image");
+    19	}
+    20	
+    21	/// Generates the embedded configuration from the selected config.
+    22	fn generate_config(manifest_dir: &str, config: &Path) {
+    23	    let out_dir = env::var("OUT_DIR").expect("OUT_DIR is not set");
+    24	    let config = if config.is_absolute() {
+    25	        config.to_path_buf()
+    26	    } else if config.starts_with("config/") {
+    27	        Path::new(manifest_dir).join(config)
+    28	    } else {
+    29	        Path::new(manifest_dir).join("../..").join(config)
+    30	    };
+    31	    let gen_dir = PathBuf::from(&out_dir).join("generated");
+    32	    let summary = murus_config::generate(&config, &gen_dir)
+    33	        .expect("failed to generate embedded guest configuration");
+    34	    // Guest images are no longer embedded in the hypervisor image, so only
+    35	    // generated inputs need to trigger a rebuild.
+    36	    for input in &summary.inputs {
+    37	        println!("cargo:rerun-if-changed={}", input.display());
+    38	    }
+    39	}
+    40	
+    41	/// Builds `guest-stub.bin` into `$OUT_DIR`.
+--- H) hv-core/src/image.rs 305-330 ---
+     1	/// No runnable example: offsets are read by the boot loader after
+     2	/// [`validate`] and covered by the host unit tests.
+     3	pub fn offsets(image: &[u8]) -> (u64, u64) {
+     4	    (le64(image, 32), le64(image, 40))
+     5	}
+     6	
+     7	/// Builds the 64-byte image header for `payload` into `out`.
+     8	///
+     9	/// Used by the host build tool (`murus-config`) to wrap guest payloads; the
+    10	/// runtime only parses headers. Returns the number of bytes written (64).
+    11	///
+    12	/// # Examples
+    13	///
+    14	/// No runnable example: host build tool API, covered by the config tool's
+    15	/// unit tests.
+    16	///
+    17	/// # Panics
+    18	///
+    19	/// Panics if `out` is shorter than 64 bytes.
+    20	pub fn write_header(
+    21	    out: &mut [u8],
+    22	    kind: u16,
+    23	    payload_size: u32,
+    24	    load_offset: u64,
+    25	    entry_offset: u64,
+    26	    crc: u32,
+--- I) write_header 调用点（全 murus 树，排除 target） ---
+<WS>/murus/crates/platform-qemu-virt/build.rs:88:    murus_hv_core::image::write_header(
+<WS>/murus/crates/hv-core/src/image.rs:324:pub fn write_header(
+<WS>/murus/crates/hv-core/src/image.rs:354:        write_header(&mut image, kind, payload.len() as u32, 0, 0, crc32(payload));
+--- J) test-image-reload.py 1-12 ---
+     1	#!/usr/bin/env python3
+     2	# SPDX-FileCopyrightText: 2026 Murus contributors
+     3	# SPDX-License-Identifier: Apache-2.0
+     4	"""M6 reverse injection: a reload must not bypass staging validation.
+     5	
+     6	Uses the product `qemu-4vm-full` configuration and the QEMU platform event
+     7	fixture. After guest1 faults, its staging image CRC is corrupted through the
+     8	gdb debug entry; an ADR-018 external restart then reaches the shared
+     9	`reset_vm` reload path and must be rejected deterministically with
+    10	`rebuild-failed` before touching VM state. Restoring the CRC and issuing the
+    11	next sequence proves the same path then completes the reload.
+    12	"""
+--- K) scenarios.json 693-700 ---
+     1	    },
+     2	    {
+     3	      "scenario": "qemu-4vm-image-reload-reject",
+     4	      "description": "M6 reverse injection: corrupt staging is refused on reload and a restored image reloads through reset_vm",
+     5	      "config": "crates/platform-qemu-virt/config/qemu-4vm-full.toml",
+     6	      "kind": "auto",
+     7	      "build_hypervisor": true,
+     8	      "needs_artifacts": true,
+--- L) render M6/M7/M8/M9 里程碑残留（注释/字符串，排除 target 与 CHANGELOG/NOTES） ---
+<WS>/murus/tools/test-image-reload.py:4:"""M6 reverse injection: a reload must not bypass staging validation.
+<WS>/murus/scenarios.json:696:      "description": "M6 reverse injection: corrupt staging is refused on reload and a restored image reloads through reset_vm",
+<WS>/guests/README.md:30:since M8 the Murus configurations consume the per-role images and no longer
+<WS>/guests/README.md:31:reference it. The ADR-019 image split (M6–M9) is complete for the QEMU form;
+<WS>/service-vm/README.md:29:QEMU form under the Phase 1.5 role split (ADR-019 / M7); real-board integration
+--- M) artifact 目录现状 ---
+总计 89028
+drwxrwxr-x 2 nikos nikos    4096  1月  1 22:02 .
+drwxrwxr-x 5 nikos nikos    4096  1月  1 22:00 ..
+-rwxr-xr-x 1 nikos nikos 1292208  1月  1 22:02 busybox
+-rw-rw-r-- 1 nikos nikos 9697352  1月  1 22:02 guest1-linux.img
+-rw-rw-r-- 1 nikos nikos 9697352  1月  1 22:02 guest2-linux.img
+-rw-rw-r-- 1 nikos nikos 9762888  1月  1 22:02 guest-linux.img
+-rw-r--r-- 1 nikos nikos 9762824  1月  1 22:02 Image
+-rw-r--r-- 1 nikos nikos 9697288  1月  1 22:02 Image.guest1
+-rw-r--r-- 1 nikos nikos 9697288  1月  1 22:02 Image.guest2
+-rw-r--r-- 1 nikos nikos 9631752  1月  1 22:02 Image.service
+-rw-rw-r-- 1 nikos nikos 1709383  1月  1 22:02 initramfs.cpio.gz
+-rw-rw-r-- 1 nikos nikos 1659695  1月  1 22:02 initramfs.guest1.cpio.gz
+-rw-rw-r-- 1 nikos nikos 1659694  1月  1 22:02 initramfs.guest2.cpio.gz
+-rw-rw-r-- 1 nikos nikos 1616363  1月  1 22:02 initramfs.service.cpio.gz
+-rwxrwxr-x 1 nikos nikos   46904  1月  1 22:02 murus-ipc-test
+-rwxrwxr-x 1 nikos nikos   38472  1月  1 22:02 murus-irq-test
+-rwxrwxr-x 1 nikos nikos   80408  1月  1 22:01 murus-service
+-rw-rw-r-- 1 nikos nikos    3141  1月  1 22:02 primacy-stub.img
+-rw-rw-r-- 1 nikos nikos 1605632  1月  1 22:02 rootfs.ext2
+-rw-rw-r-- 1 nikos nikos 1605632  1月  1 22:02 rootfs.guest1.ext2
+-rw-rw-r-- 1 nikos nikos 1605632  1月  1 22:02 rootfs.guest2.ext2
+-rw-rw-r-- 1 nikos nikos 1572864  1月  1 22:02 rootfs.service.ext2
+-rw-rw-r-- 1 nikos nikos 9631816  1月  1 22:02 service-linux.img
+-rw-rw-r-- 1 nikos nikos    1810  1月  1 22:02 SHA256SUMS
+-rwxrwxr-x 1 nikos nikos   34616  1月  1 22:02 vsock-test
+--- N) SHA256SUMS 内容 ---
+7a27fa814c8c684aa92a4155ec85f47aa9e38ac40b64a0db49307ec6b1372a4e  Image
+c8acb7e22f4d57c009346d3eed31c016674005d8e1b234dba388af8bd430c3c1  guest-linux.img
+7df60bd5737e730fe4821fb098e3b3beaa23f8546b027ab9ac0d2c684a34b397  initramfs.cpio.gz
+ea1dd4442847c64cd30a730f7f36daf7d990ec4fef67c28de705a1f9ac4650cb  busybox
+09aeaa54e9e7cdacd37267d4d113b9f59dd0d49198e4c796afa50ee2a4e0306f  murus-service
+c9ff5fcacb8af63387a6d720d67511601627a2e3577c0066d5bcad0c823e6aaf  vsock-test
+a63d4e281c3a8ad33da1e12e344201c9cf5562e1bee81ac34be0718a4b00c876  murus-ipc-test
+848a378866ec261c8a4a267214e46771bfdb1d554ff9d53ad23417296608b647  murus-irq-test
+7e33bee6dac3c104909599356a83d1fd4b51e90bb7666ca2fb10e45559c640e8  rootfs.ext2
+1e1c3d447d453a81e186efd797b299ff20973344b4d2811f71582fa4a89d1386  Image.service
+cadeaaa894f89a7a3621f0489e203160944fc004fb69f03a64f31c653dcca95f  initramfs.service.cpio.gz
+aca41c279f38c8b51955c32330a4684ee757d5fb2b369ecd725c88a49f7fd297  rootfs.service.ext2
+b49d1d662d830018104c4087682ee55b8142b4939680ca57d742ffffbb2df649  service-linux.img
+ec5849cb1090e91f68916f45fc3638579811e30fc1f3955b015e0d1dc7788dbc  Image.guest1
+38f27274571857aeef414d1562738c902ee09de815cb4b3e9020cc1049e6d7a4  initramfs.guest1.cpio.gz
+908966f4102ff3405b5dba338aa5f52f782d272c76572857e428c50a55968b2f  rootfs.guest1.ext2
+f30f10c9ee5c6eac374fa330c35e7ad61f4840d65573f0f9a9cdf5dcee3ace5c  guest1-linux.img
+ca70ddce169c136483aa1b75194f8eb471f6b455a322b39dd494f1877cfc5bca  Image.guest2
+dc02dfd83f074f331bc31cc0292a95482e850bf364f911c111982c10e71dda8d  initramfs.guest2.cpio.gz
+8f931d568fb3478892d1a458e56ad87549112c41d40cfedc175dfdb99a7613a3  rootfs.guest2.ext2
+dfe672f29480827e7ebd70329a8256c2750986cb8ce00579d1cbb69028674bc7  guest2-linux.img
+cb79b01f4b32341843287a0ab0280a6434fa891d5aaf0ffe20b9085444b72b65  primacy-stub.img
+--- O) sha256sum 实算 ---
+f30f10c9ee5c6eac374fa330c35e7ad61f4840d65573f0f9a9cdf5dcee3ace5c  guest1-linux.img
+dfe672f29480827e7ebd70329a8256c2750986cb8ce00579d1cbb69028674bc7  guest2-linux.img
+c8acb7e22f4d57c009346d3eed31c016674005d8e1b234dba388af8bd430c3c1  guest-linux.img
+cb79b01f4b32341843287a0ab0280a6434fa891d5aaf0ffe20b9085444b72b65  primacy-stub.img
+b49d1d662d830018104c4087682ee55b8142b4939680ca57d742ffffbb2df649  service-linux.img
+--- P) 校验实跑 ---
+Image: 成功
+guest-linux.img: 成功
+initramfs.cpio.gz: 成功
+busybox: 成功
+murus-service: 成功
+vsock-test: 成功
+murus-ipc-test: 成功
+murus-irq-test: 成功
+rootfs.ext2: 成功
+Image.service: 成功
+initramfs.service.cpio.gz: 成功
+rootfs.service.ext2: 成功
+service-linux.img: 成功
+Image.guest1: 成功
+initramfs.guest1.cpio.gz: 成功
+rootfs.guest1.ext2: 成功
+guest1-linux.img: 成功
+Image.guest2: 成功
+initramfs.guest2.cpio.gz: 成功
+rootfs.guest2.ext2: 成功
+guest2-linux.img: 成功
+primacy-stub.img: 成功
+rc=0
+--- Q) hypervisor ELF 大小与 smmu-shim.mimg ---
+-rwxrwxr-x 2 nikos nikos 291816  1月  1 22:36 <WS>/murus/target/aarch64-unknown-none/release/murus
+
+<WS>/murus/target/murus-images/:
+总计 8
+-rw-rw-r-- 1 nikos nikos 3141  1月  1 22:36 guest-stub.mimg
+-rw-rw-r-- 1 nikos nikos  288  1月  1 22:36 smmu-shim.mimg

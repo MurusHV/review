@@ -1,0 +1,34 @@
+=== CAL-21 synthetic two-way proof ===
+script:
+false
+true
+
+-- bash (v3 run_step/G13 behavior, no -e) --
+rc=0
+-- bash -eo pipefail (GitHub Actions default) --
+rc=1
+
+=== extracted step scripts: presence of set -e ===
+01-host-gates-make-check.sh lines=1 set_-e=0
+02-machine-truth-check-tools-check-rename-py.sh lines=1 set_-e=0
+03-no-artifact-scenarios-make-test-scenario.sh lines=6 set_-e=0
+05-install-cargo-geiger-pinned-0-14-0.sh lines=1 set_-e=0
+06-unsafe-audit-geiger-aarch64-target.sh lines=5 set_-e=0
+07-unsafe-hard-gate-guest-stub-and-smmu-shim-forbid-unsafe.sh lines=31 set_-e=0
+08-unsafe-inventory-set-equality-f4.sh lines=1 set_-e=0
+09-clean-untracked-files-before-reuse.sh lines=1 set_-e=0
+10-install-reuse-6-3-0.sh lines=2 set_-e=0
+11-reuse-lint.sh lines=11 set_-e=0
+15-probe-guest-toolchain.sh lines=27 set_-e=1
+16-build-guest-artifacts-kernel-busybox-initramfs-rootfs.sh lines=17 set_-e=0
+17-four-vm-guest-scenarios-make-test-scenario.sh lines=16 set_-e=0
+18-console-scenarios-default-and-non-default-escape.sh lines=4 set_-e=0
+
+=== kk: v3 run-gates.sh occurrences of bash "$STEPS ===
+65:  say "$label :: 原样执行 ci.yml 步骤「$name」（$STEPS/$f）"
+67:    (cd "$REPO" && env PYTHONDONTWRITEBYTECODE=1 bash "$STEPS/$f" </dev/null >"$outfile" 2>&1)
+71:    (cd "$REPO" && env PYTHONDONTWRITEBYTECODE=1 bash "$STEPS/$f" </dev/null) >>"$LOG" 2>&1
+186:    if bash -n "$STEPS/$file" 2>>"$LOG"; then
+308:  (cd "$REPO" && env "$@" RUSTUP_TOOLCHAIN=1.99.1 PYTHONDONTWRITEBYTECODE=1 bash "$STEPS/$f") >>"$LOG" 2>&1
+333:    say "G13 :: 原样执行 ci.yml 步骤「$stepname」（$STEPS/$f）"
+335:    (cd "$REPO" && env PYTHONDONTWRITEBYTECODE=1 bash "$STEPS/$f" </dev/null >"$g13log" 2>&1)

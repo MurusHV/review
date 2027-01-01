@@ -1,0 +1,18 @@
+1	Host gates (make check)	-	01-host-gates-make-check.sh
+2	Machine truth check (tools/check-rename.py)	-	02-machine-truth-check-tools-check-rename-py.sh
+3	No-artifact scenarios (make test SCENARIO=...)	-	03-no-artifact-scenarios-make-test-scenario.sh
+4	cargo deny (license check)	EmbarkStudios/cargo-deny-action@v2	-
+5	Install cargo-geiger (pinned 0.14.0)	-	05-install-cargo-geiger-pinned-0-14-0.sh
+6	Unsafe audit (geiger, aarch64 target)	-	06-unsafe-audit-geiger-aarch64-target.sh
+7	Unsafe hard gate (guest-stub and smmu-shim forbid unsafe)	-	07-unsafe-hard-gate-guest-stub-and-smmu-shim-forbid-unsafe.sh
+8	Unsafe inventory set-equality (F4)	-	08-unsafe-inventory-set-equality-f4.sh
+9	Clean untracked files before REUSE	-	09-clean-untracked-files-before-reuse.sh
+10	Install REUSE 6.3.0	-	10-install-reuse-6-3-0.sh
+11	REUSE lint	-	11-reuse-lint.sh
+12	Checkout hypervisor	actions/checkout@v6	-
+13	Checkout guests	actions/checkout@v6	-
+14	Checkout service-vm	actions/checkout@v6	-
+15	Probe guest toolchain	-	15-probe-guest-toolchain.sh
+16	Build guest artifacts (kernel, BusyBox, initramfs, rootfs)	-	16-build-guest-artifacts-kernel-busybox-initramfs-rootfs.sh
+17	Four-VM guest scenarios (make test SCENARIO=...)	-	17-four-vm-guest-scenarios-make-test-scenario.sh
+18	Console scenarios, default and non-default escape	-	18-console-scenarios-default-and-non-default-escape.sh

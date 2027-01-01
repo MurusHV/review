@@ -3,7 +3,7 @@
 这些文件原先散在分析工作区的 `.firecrawl/rc/`（不在任何 git 仓库内，会话结束即可能丢失）。本目录是它们的**交付副本**，逐文件的仓库内路径 ← 原始路径映射见 [MANIFEST.sha256](MANIFEST.sha256) 尾部。
 
 ```sh
-# 在仓库根校验（112 项 ＝ evidence/ 110 项〔108 件产物 ＋ 2 份说明〕 ＋ method/ 2  项；总体积与重算时刻见 ../README.md §4；本 MANIFEST 自身不计入）
+# 在仓库根校验（133 项 ＝ evidence/ 131 项〔129 件产物 ＋ 2 份说明〕 ＋ method/ 2  项；总体积与重算时刻见 ../README.md §4；本 MANIFEST 自身不计入）
 sha256sum -c evidence/MANIFEST.sha256
 ```
 
@@ -26,6 +26,7 @@ sha256sum -c evidence/MANIFEST.sha256
 | `r6_*`（6 件） | **第六轮修复核实（develop @ 6bc9193）**：`r6_mut_ac.out`／`r6_mut_b.out`＝M-a／M-c 与 M-b 反向注入计数（46/28/18、`--list` 18、46/27/19，恢复 47/28/19；变异均在隔离副本）；`r6_inject.out`＝`make test-inject` 全输出（using gdb-multiarch／guest fault ec=0x24／TEST FAIL switches=5／PASS）；`r6_geiger_ascii_json.out`＝guest-stub ASCII rc=1 与 JSON `forbids_unsafe` 判绿对照；`r6_deny_licenses_offline.log`＝G9a licenses 离线绿；`r6_tally.sh`＝该轮汇总复算（17 项 期望全 ok） | findings/20261203-round6-develop-verification.md §2／§2.1／§3／§5 ／§7 CAL-17；N-29／N-30 |
 | `r7_*`（2 件） | **第七轮修复核实（develop @ 0628e91）**：`r7_mut_doc.out`＝M-p／M-q／M-r 文案项反向注入（§6.3 首句、§6.2 trap 行、`boot.rs` lower 段各改回旧句 ⇒ 断言红，恢复 ⇒ 绿；含 lower 段终态原文）；`r7_tally.sh`＝该轮汇总复算（15 项期望全 ok） | findings/20261203-round7-develop-verification.md §2／§3／§7 CAL-18；N-29／N-30 关闭 |
 | `r8_*`（5 件） | **第八轮 release 合并后核实（main @ e11b08b，tag v0.2.0）**：`r8_merge_check.out`＝18 条只读命令原文＋输出（分支／祖先／树等价／净改动面／版本串／E1／CI 断言计数／措辞抽查）；`r8_inject_1.log`～`r8_inject_3.log`＝`make test-inject` 三连跑（每次 guest fault＋TEST FAIL switches=3＋PASS）；`r8_tally.sh`＝该轮汇总复算（20 项期望全 ok） | findings/20261203-round8-main-release-verification.md §2／§3／§5／§7 CAL-19 |
+| `r10_*`（21 件） | **第十轮 Phase 1.5 功能核实（develop @ 1cafb61）**：`r10_g13-summary.txt`／`r10_g13-{17,18}.log`／`r10_g13_replay.sh`＝G13 两个 CI 步骤逐行复跑（19 条，16 PASS／3 超时）；`r10_tcp-chardev-race.log`／`r10_ss-4444.txt`／`r10_full-hv-uart.log`／`r10_rerun-failures.log`／`r10_gdb-indept.txt`＝N-31 根因探针；`r10_diag-full-late.log`／`r10_diag-console-late.log`＝迟到 0.6 s 连接 3/3 PASS 两向对照；`r10_reverse-service.log`／`r10_reverse-hv-uart.log`／`r10_reverse-vm-uart.log`／`r10_reverse_service_shim_owner.py`＝N-32 反向注入；`r10_inject-staging-meta.log`＝N-33；`r10_static-evidence.log`／`r10_m8-config-map.txt`＝N-34／O-1／O-4；`r10_build-cwd-probe.log`＝N-35；`r10_cal21-bash-e-proof.log`＝CAL-21；`r10_tally.sh`＝汇总复算（25 项期望全 ok） | findings/20270101-round10-phase1-5-verification.md §1～§8；N-31～N-35；CAL-21 |
 | `r3_unsafe_density.py` | 答疑期新增的源码级落点／密度探针 v2（两个模式：`--density` 给函数口径密度，`--sites` 给逐处落点 TSV）。第一版漏了 4 个 `pub unsafe extern "C" fn`，已在 v2 修正并做反向注入自检（56→57→58→56） | findings §9.4；handoff §4.1 第 1 步；log §3 取证更正 15 |
 | `r3_unsafe_geiger_gap.md` | **F4 定案的取证主件**：geiger JSON 分桶读法、geiger 对 `guest-stub` 的真实漏检、探针 v1 自查出的漏检、三口径对照表、**56 行落点清单种子**（含 `UNATTRIBUTED` 2 行）、宏展开面 44、业界先例 5 条 | findings §9.1／§9.2／§9.3；handoff §4.1；log §3 取证更正 15／16／17 |
 | `geiger-aarch/*.md`、`geiger-aarch/*.err` | `cargo geiger` 在 `CARGO_BUILD_TARGET=aarch64-unknown-none` 下的真实报告 | **U-1** 闭合、F2／F4 |

@@ -1,0 +1,21 @@
+=== isolate tree: scenarios.json service staging entries mutated (base 0x46000000->0x47000000, kind 3->2, max_len 0x2000000->0x4000000, 11 configs) ===
+check-rename: PASS (role names, connection scheme, escape, config truth, scenarios, CI, docs)
+check-rename RC=0
+scenario.py help RC=0
+  config: crates/platform-qemu-virt/config/qemu-4vm-full.toml
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  console escape: Ctrl-A (0x01); source: crates/platform-qemu-virt/config/qemu-4vm-full.toml
+scenario.py plan RC=0
+TOML-derived staging: primacy primacy-stub.img 0x44000000 0x6000 2
+TOML-derived staging: service service-linux.img 0x46000000 0x2000000 3
+TOML-derived staging: guest1 guest1-linux.img 0x48000000 0x2000000 3
+TOML-derived staging: guest2 guest2-linux.img 0x4a000000 0x2000000 3
+TOML-derived staging: shim smmu-shim.mimg 0x4c000000 0x2000000 2
+JSON staging metadata: primacy primacy-stub.img 0x44000000 0x6000 2
+JSON staging metadata: service service-linux.img 0x47000000 0x4000000 2
+JSON staging metadata: guest1 guest1-linux.img 0x48000000 0x2000000 3
+JSON staging metadata: guest2 guest2-linux.img 0x4a000000 0x2000000 3
+JSON staging metadata: shim smmu-shim.mimg 0x4c000000 0x2000000 2
+metadata consumers:
+tools/check-rename.py:369:    staging = data.get("staging", {})
+tools/scenario.py:21:    staging = data.get("staging")

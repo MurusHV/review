@@ -1,0 +1,22 @@
+==== step 17-four-vm-guest-scenarios-make-test-scenario.sh ====
+RC=0 elapsed=10s :: make test SCENARIO=qemu-4vm-ipc
+RC=0 elapsed=8s :: make test SCENARIO=qemu-4vm-virtio
+RC=0 elapsed=6s :: make test SCENARIO=qemu-4vm-irq
+RC=0 elapsed=11s :: make test SCENARIO=qemu-4vm-service-fault-isolation
+RC=0 elapsed=8s :: make test SCENARIO=qemu-4vm-smmu-pcie
+RC=0 elapsed=2s :: make test SCENARIO=qemu-4vm-smmu-audit-reject
+RC=0 elapsed=15s :: make test SCENARIO=qemu-4vm-tdm
+RC=0 elapsed=8s :: make test SCENARIO=qemu-4vm-tdm-smp
+RC=0 elapsed=4s :: make test SCENARIO=qemu-4vm-tdm-budget
+RC=0 elapsed=2s :: make test SCENARIO=qemu-4vm-tdm-deterministic
+RC=2 elapsed=301s :: make test SCENARIO=qemu-4vm-full
+RC=0 elapsed=9s :: make test SCENARIO=qemu-4vm-vm-fault-isolation
+RC=0 elapsed=20s :: make test SCENARIO=qemu-4vm-vm-restart
+RC=0 elapsed=17s :: make test SCENARIO=qemu-4vm-image-reload-reject
+RC=0 elapsed=2s :: make test SCENARIO=qemu-4vm-staging-hidden
+==== step 18-console-scenarios-default-and-non-default-escape.sh ====
+RC=0 elapsed=22s :: make test SCENARIO=qemu-4vm-console
+RC=2 elapsed=18s :: CONSOLE_ESCAPE=0x1d make test SCENARIO=qemu-4vm-console
+RC=0 elapsed=23s :: make test SCENARIO=qemu-4vm-single-uart
+RC=2 elapsed=91s :: CONSOLE_ESCAPE=0x02 make test SCENARIO=qemu-4vm-single-uart
+ALL-DONE

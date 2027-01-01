@@ -1,0 +1,7 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+r10-reverse-service-shim-owner: service staging base=0x46000000 crc_addr=0x4600001c
+r10-reverse-service-shim-owner boot: condition met in 9.5s
+r10-reverse-service-shim-owner service fault: condition met in 0.0s
+r10-reverse-service-shim-owner service restart reported completed: condition met in 0.8s
+r10-reverse-service-shim-owner: restart reported completed/running then [smmu] LOCK FAILED + platform exit status=2; reboots=2 qemu_poll=None
+r10-reverse-service-shim-owner: DEFECT REPRODUCED (guest1 path rejects with rebuild-failed; service owner path completes then exits/reboots whole machine)

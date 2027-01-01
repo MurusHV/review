@@ -1,0 +1,33 @@
+=== r10 迟到连接对照（N-31 残余两例：single-uart 0x02 / console 0x1d） ===
+# 方法：复制被测 tools/test-*.py 到 tmp，两处改动：
+#   a) sys.path.insert 指向 <WS>/murus/tools（因副本移出 murus/tools）
+#   b) 在 link = cc.connect(port, 30) 前插入 time.sleep(0.6)
+# 原脚本其余行与 --scenario 参数均不变；测试内核与配置复用同一 release 构建。
+--- diff test-single-uart.py vs diag-single-late.py ---
+21c21
+< sys.path.insert(0, str(Path(__file__).resolve().parent))
+---
+> sys.path.insert(0, "<WS>/murus/tools")
+160a161
+>         time.sleep(0.6)
+--- diff test-console.py vs diag-console-late.py ---
+22c22
+< sys.path.insert(0, str(Path(__file__).resolve().parent))
+---
+> sys.path.insert(0, "<WS>/murus/tools")
+141a142
+>         time.sleep(0.6)
+--- run 1: CONSOLE_ESCAPE=0x02 diag-single-late.py --scenario qemu-4vm-single-uart ---
+TEST: qemu-4vm-single-uart: Single-UART 4-VM shared log and console mux scenario (prefix=Ctrl-B 0x02, source=CONSOLE_ESCAPE)
+    Finished `release` profile [optimized] target(s) in 0.05s
+qemu-4vm-single-uart: escape=Ctrl-B single-UART semantics PASS (shared tagged log/raw channel, focus/log-only/pause/tty/respawn/drop counters)
+RESULT: PASS (scenario=qemu-4vm-single-uart)
+--- run 2: CONSOLE_ESCAPE=0x1d diag-console-late.py --scenario qemu-4vm-console ---
+TEST: qemu-4vm-console: Dual-UART 4-VM console mux, tty and escape semantics (prefix=Ctrl-] 0x1d, source=CONSOLE_ESCAPE)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.62s
+qemu-4vm-console: escape=Ctrl-] dual-UART semantics PASS (focus/log-only/pause/tty/respawn/drop counters/QEMU monitor)
+RESULT: PASS (scenario=qemu-4vm-console)
+--- summary ---
+RC_SINGLE_02=0
+RC_CONSOLE_1D=0

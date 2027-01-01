@@ -1,0 +1,38 @@
+=== r10 build-all cwd 依赖探针 ===
+--- 1) 工作区根（README 指引位置）下的 rustup 状态 ---
+stable-x86_64-unknown-linux-gnu (default)
+--- 2) 工作区根：rustup run stable target list ---
+x86_64-unknown-linux-gnu
+--- 3) murus/ 下的 rustup 状态（rust-toolchain.toml 生效） ---
+1.99.1-x86_64-unknown-linux-gnu (overridden by '<WS>/murus/rust-toolchain.toml')
+--- 4) murus/ 下 target 列表 ---
+aarch64-unknown-none
+aarch64-unknown-none-softfloat
+x86_64-unknown-linux-gnu
+--- 5) 从工作区根直接执行 build-primacy-stub.sh（与 build-all.sh 调用方式一致） ---
+   Compiling murus-guest-stub v0.2.1 (<WS>/murus/crates/guest-stub)
+error[E0463]: can't find crate for `core`
+  |
+  = note: the `aarch64-unknown-none` target may not be installed
+  = help: consider downloading the target with `rustup target add aarch64-unknown-none`
+
+For more information about this error, try `rustc --explain E0463`.
+error: could not compile `murus-guest-stub` (bin "guest-stub") due to 1 previous error
+rc=101
+--- 6) 对照：cd murus/ 后执行同一脚本 ---
+    Finished `release` profile [optimized] target(s) in 0.04s
+build-primacy-stub: <WS>/review/gates/tmp-1cafb61/cwd-probe-primacy.bin (3077 bytes, limit 4096)
+rc=0
+--- 7) build-all.sh 末尾步骤原文（104-105 行） ---
+101-    "$PYTHON" "$SCRIPT_DIR/wrap-image.py" "$OUT_DIR/Image.$role" "$OUT_DIR/$role-linux.img" --kind linux
+102-done
+103-
+104:"$SCRIPT_DIR/build-primacy-stub.sh"
+105-"$PYTHON" "$SCRIPT_DIR/wrap-image.py" "$BUILD_DIR/primacy-stub.bin" "$OUT_DIR/primacy-stub.img" --kind baremetal
+--- 8) 文档指引位置 ---
+<WS>/murus/README.md:82:- **Linux guest 场景**：与 `murus` 同级检出 `guests` 和 `service-vm`，并在工作区根执行一次 `guests/scripts/build-all.sh`；该命令生成 `../tarball/artifacts/` 与 `SHA256SUMS`（构建产物，不提交 Git）。musl 交叉工具链与 guest 工件构建链见 [toolchain-setup.md](https://github.com/MurusHV/docs/blob/develop/murus-archive/design/toolchain-setup.md)。
+<WS>/murus/README.md:100:guests/scripts/build-all.sh
+<WS>/guests/README.md:46:  build-all.sh           end-to-end build: service BusyBox/tests, per-role rootfs/initramfs, kernels, wrappers, primacy stub
+<WS>/guests/README.md:73:  `build-all.sh` keeps the two toolchains separate: userland (daemon, BusyBox,
+<WS>/guests/README.md:100:guests/scripts/build-all.sh
+<WS>/guests/README.md:103:`build-all.sh` runs, in order:

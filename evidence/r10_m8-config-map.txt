@@ -1,0 +1,70 @@
+=== M8 配置映射（每份含 Linux VM 的配置：VM → image / kind） ===
+qemu-4vm-console.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-full.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-ipc.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-irq.toml:
+  primacy  kind=linux  image=guest1-linux.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-service-fault-isolation.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-single-uart.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-smmu-audit-reject.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-smmu-pcie.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-tdm-budget.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-tdm.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm-virtio.toml:
+  primacy  kind=stub   image=primacy-stub.img
+  service  kind=linux  image=service-linux.img
+  guest1   kind=linux  image=guest1-linux.img
+  guest2   kind=linux  image=guest2-linux.img
+qemu-4vm.toml: (no linux vm)
+total configs with linux vm: 11
+
+=== 角色镜像 SHA-256（tarball/artifacts，2027-01-01 22:02 构建） ===
+primacy-stub.img          3141 B  cb79b01f4b32341843287a0ab0280a6434fa891d5aaf0ffe20b9085444b72b65
+service-linux.img      9631816 B  b49d1d662d830018104c4087682ee55b8142b4939680ca57d742ffffbb2df649
+guest1-linux.img       9697352 B  f30f10c9ee5c6eac374fa330c35e7ad61f4840d65573f0f9a9cdf5dcee3ace5c
+guest2-linux.img       9697352 B  dfe672f29480827e7ebd70329a8256c2750986cb8ce00579d1cbb69028674bc7
+
+=== smmu-shim.mimg ===
+smmu-shim.mimg             288 B  4c3755c09af2a00e1318cdb5b28f8ae3c9a7736d1cc5b6a267f369e6aa6f6f74
+
+=== hypervisor ELF（release, 2027-01-01 22:36 构建） ===
+murus                   290704 B  c1befc909d922db9378372baff5a02aa4fc7b31537a36dd241840e6597785e7d

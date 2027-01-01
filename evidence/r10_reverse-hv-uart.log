@@ -1,0 +1,107 @@
+[Murus] Type-1 hypervisor booting
+[Murus] running at EL2 on aarch64
+[Murus] smmu audit coverage: table=4096 bytes registers=21
+[smmu] enumerate channels: mmio=checked alias=N/A qemu-single-window secure_el3=N/A qemu-no-el3 power_clock_reset=N/A qemu-virt
+[Murus] config name="qemu-4vm-full" hash=0x368a3ecfd2d8e13f vms=4 smp=1
+[Murus] vm0 name="primacy" entry=0x50000000 uart=0xa000000 pcpu=0
+[Murus] vm-state vm=primacy idx=0 state=running reason=none seq=0
+[Murus] vm1 name="service" entry=0x60000000 uart=0xa001000 pcpu=1
+[Murus] vm-state vm=service idx=1 state=running reason=none seq=0
+[Murus] vm2 name="guest1" entry=0x68000000 uart=0xa002000 pcpu=2
+[Murus] vm-state vm=guest1 idx=2 state=running reason=none seq=0
+[Murus] vm3 name="guest2" entry=0x78000000 uart=0xa003000 pcpu=3
+[Murus] vm-state vm=guest2 idx=3 state=running reason=none seq=0
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[switch 1] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5e71b55 reload=0x5e3c94e..0x5e3cc89
+[switch 1] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5e7276d reload=0x5e628e9..0x5e62920
+[switch 1] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5e736c4 reload=0x5e629eb..0x5e62a3d
+[smmu] audit ok entries=64 registers=21 table_hash=0xd891e967f23822f7 state_hash=0x3a59438c1f5f5cf7
+[smmu] lock ok vm=1 vttbr_table=0x4f100000 pcie_mapped=1 smmu_mmio=AccessNone window_ticks=133443
+[switch 1] core=1 vm=1 vcpu=0 counter=0 cntpct=0x5e8b804 reload=0x5e65b74..0x5e65c1c
+[smmu] lock probe fault vm1 write=1 esr=0x939f004f far=0x9050020 state_unchanged=1
+[switch 2] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5e952d4 reload=0x5e80d98..0x5e80ef4
+[switch 2] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5e93a6a reload=0x5e8105d..0x5e810cc
+[switch 2] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5e95ff2 reload=0x5e85bd6..0x5e86c66
+[switch 3] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ea76b6 reload=0x5e97d3e..0x5e97dbc
+[switch 3] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5eab248 reload=0x5e9b7c2..0x5e9b858
+[switch 3] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5eb1008 reload=0x5ea1650..0x5ea1749
+[switch 4] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5eb9135 reload=0x5ea9930..0x5ea997c
+[switch 4] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5ebcfc5 reload=0x5ead6bd..0x5ead716
+[switch 4] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5ec52c4 reload=0x5eb5875..0x5eb58f8
+[switch 5] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ecabf6 reload=0x5ebb2ad..0x5ebb2f4
+[switch 5] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5eced97 reload=0x5ebf4aa..0x5ebf4f6
+[switch 5] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5ed9418 reload=0x5ec99f6..0x5ec9a6f
+[switch 6] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5edd663 reload=0x5ecce7d..0x5ecceb8
+[switch 6] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5ee0f8f reload=0x5ed12dc..0x5ed132f
+[switch 6] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5eee2ea reload=0x5ede691..0x5ede7a6
+[switch 7] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ef183e reload=0x5ee1bfd..0x5ee1c5a
+[switch 7] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5ef4d70 reload=0x5ee4a84..0x5ee4ade
+[switch 7] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f005d2 reload=0x5ef0bbe..0x5ef0c30
+[switch 8] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f03d62 reload=0x5ef40fd..0x5ef4157
+[switch 8] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f07aa7 reload=0x5ef71a4..0x5ef71f9
+[switch 8] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f12c4c reload=0x5f02f3a..0x5f02f9f
+[switch 9] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f16995 reload=0x5f070ca..0x5f0713a
+[switch 9] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f1a409 reload=0x5f0a9c3..0x5f0aa46
+[switch 9] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f24ebc reload=0x5f150ff..0x5f15159
+[switch 10] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f2835d reload=0x5f18b33..0x5f18b70
+[switch 10] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f2c373 reload=0x5f1c7b1..0x5f1c801
+[switch 10] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f370a9 reload=0x5f273c4..0x5f27420
+[switch 11] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f3a017 reload=0x5f2a57e..0x5f2a5b8
+[switch 11] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f3e0ed reload=0x5f2e7a0..0x5f2e7f1
+[switch 11] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f48e75 reload=0x5f394d0..0x5f39529
+[switch 12] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f4c30f reload=0x5f3cad3..0x5f3cb0e
+[switch 12] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f4ff2e reload=0x5f40556..0x5f405b0
+[switch 12] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f5b2f7 reload=0x5f4b4b6..0x5f4b50f
+[switch 13] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f5e935 reload=0x5f4f0ea..0x5f4f121
+[switch 13] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f61c31 reload=0x5f5230b..0x5f5235f
+[switch 13] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f6d0be reload=0x5f5d7a1..0x5f5d7f3
+[switch 14] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f70b25 reload=0x5f60b77..0x5f60bad
+[switch 14] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f74ba9 reload=0x5f6406f..0x5f640cb
+[switch 14] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f7eea9 reload=0x5f6f544..0x5f6f595
+[switch 15] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f8323a reload=0x5f739b6..0x5f739f1
+[switch 15] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f86fc2 reload=0x5f76fe1..0x5f77036
+[switch 15] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f92021 reload=0x5f822e4..0x5f82357
+[switch 16] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f95d23 reload=0x5f861e7..0x5f8622c
+[switch 16] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f99559 reload=0x5f89396..0x5f893dc
+[switch 16] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fa4dd2 reload=0x5f95357..0x5f953c9
+[switch 17] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fa8eca reload=0x5f9950f..0x5f9a380
+[switch 17] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5faca1c reload=0x5f9c3ee..0x5f9c45a
+[switch 17] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fb78a5 reload=0x5fa7fa0..0x5fa800d
+[switch 18] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fbdaed reload=0x5fabc95..0x5fabccc
+[switch 18] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fc1a66 reload=0x5faf9e3..0x5fafa5f
+[switch 18] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fca0ee reload=0x5fba7d5..0x5fba817
+[switch 19] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fd0543 reload=0x5fc0c39..0x5fc0c72
+[switch 19] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fd48f7 reload=0x5fc4bf4..0x5fc4c43
+[switch 19] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fdca9d reload=0x5fcd1a9..0x5fcd215
+[switch 20] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fe3095 reload=0x5fd374b..0x5fd3781
+[switch 20] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fe765f reload=0x5fd7a2a..0x5fd7a9a
+[switch 20] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fef76d reload=0x5fdfcf5..0x5fdfd5f
+[switch 21] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ff5a34 reload=0x5fe6104..0x5fe613b
+[switch 21] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5ffa273 reload=0x5fea64e..0x5fea6be
+[switch 21] core=3 vm=3 vcpu=0 counter=0 cntpct=0x600244b reload=0x5ff2962..0x5ff29c6
+[smmu] shim->linux switch vm1 entry=0x58000000 dtb=0x67ffe000
+[Murus] guest async fault vm1 name="service" kind=fiq core=1 esr=0x9381004f elr=0xffff8000804dbd8c far=0xffff786a5060 intid=15
+[Murus] vm-state vm=service idx=1 state=guest-fault reason=async-fault seq=0
+[Murus] vm-state vm=service idx=1 state=halted reason=async-fault seq=0
+[Murus] core idle
+[Murus] vm-state vm=service idx=1 state=restart-accepted reason=external-restart seq=1
+[Murus] external restart accepted vm=service idx=1 action=1 seq=1
+[Murus] smmu audit coverage: table=4096 bytes registers=21
+[smmu] enumerate channels: mmio=checked alias=N/A qemu-single-window secure_el3=N/A qemu-no-el3 power_clock_reset=N/A qemu-virt
+[Murus] vm-state vm=service idx=1 state=restart-completed reason=external-restart seq=1
+[Murus] external restart completed vm=service idx=1 action=1 seq=1
+[Murus] vm-state vm=service idx=1 state=running reason=external-restart seq=1
+[smmu] audit ok entries=64 registers=21 table_hash=0xd891e967f23822f7 state_hash=0x3a59438c1f5f5cf7
+[smmu] lock ok vm=1 vttbr_table=0x4f100000 pcie_mapped=1 smmu_mmio=AccessNone window_ticks=58466
+[smmu] lock probe fault vm1 write=1 esr=0x939f004f far=0x9050020 state_unchanged=1
+[smmu] LOCK FAILED: invalid service Linux image
+[Murus] platform exit status=2
+[Murus] Type-1 hypervisor booting
+[Murus] running at EL2 on aarch64
+[Murus] smmu audit coverage: table=4096 bytes registers=21
+[smmu] enumerate channels: mmio=checked alias=N/A qemu-single-window secure_el3=N/A qemu-no-el3 power_clock_reset=N/A qemu-virt
+[Murus] config name="qemu-4vm-full" hash=0x368a3ecfd2d8e13f vms=4 smp=1
+[Murus] vm0 name="primacy" entry=0x50000000 uart=0xa000000 pcpu=0
+[Murus] vm-state vm=primacy idx=0 state=running reason=none seq=0
+[Murus] vm1 name="service" entry=0x60000000 uart=0xa001000 pcpu=1
+[Murus] vm-state vm=service idx=1 state=running reason=none seq=0

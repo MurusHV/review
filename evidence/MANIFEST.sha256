@@ -27,6 +27,10 @@
 #   evidence/r8_merge_check.out（18 条只读命令：分支／祖先／树等价／净改动面／版本串／E1／CI 断言计数／措辞抽查）、
 #   evidence/r8_inject_1..3.log（make test-inject 三连跑）、evidence/r8_tally.sh（汇总复算，20 项期望全 ok）；
 #   项数 107 → 112（evidence/ 110 ＋ method/ 2）。
+# 2027-01-01 21:53 变更（第十轮 Phase 1.5 功能核实 develop @ 1cafb61）：新增 21 件 r10_* 取证产物
+#   （G13 逐行复跑、N-31 竞态探针与迟到连接对照、N-32 反向注入、N-33 注入、N-34 静态取证、
+#   N-35 cwd 探针、CAL-21 两向证明、r10_m8-config-map.txt）＋ evidence/r10_tally.sh（汇总复算，25 项期望全 ok）；
+#   同步更新 evidence/README.md 与本仓库 README.md 的计数与说明。项数 112 → 133（evidence/ 131 ＋ method/ 2）。
 ec5e5c0aea4445180669ce2d67a5e55b7b7359493495d24eb41f3960ccdd2fab  evidence/ap.py
 5d43b0a76c827a9304b199c2219b79cf6bc5973c3dd1f1e37f2a0871b1216b05  evidence/ARM-SPEC-POINTERS.md
 2f135d10a053c843361a0446b1822b429381bd09916406e41c5b07405029cb4c  evidence/deny.out
@@ -50,6 +54,27 @@ e99ae96ab3ac246df0ee9d5cf0a83808b1c9549f62c8436bf017e37325fb387c  evidence/mimic
 6d4f5c064ee2f3d0e9a2ef9364dc94df5516fee97bd3758c9d5e5bd2cde49fd3  evidence/mimic-g5.log
 5f10ca38830dff96285be2c5ce7092a81967ff51edc0f8b8b9984bc9ca095e52  evidence/murus.dis.txt
 8f1ded1848bf7ca0d1b461be3b51a0284639a5a64c3883c6ed7c17c5ab6a9f7b  evidence/murus.text.asm
+c4da47ae2a8b626b488f938a605813982b08c72e9822c6bfd83112500710735d  evidence/r10_build-cwd-probe.log
+37dab6fb48bcafa7d16158132632c6a4b64dec3b8cf54831d7ace5da8f85f68d  evidence/r10_cal21-bash-e-proof.log
+e961b8349e3e4651436386533953930c69120a2b5f337f4d8b486ae87b6ec4d3  evidence/r10_diag-console-late.log
+83d96870fa231c0023ef9230d49c571cd7d7f225780043d891d417057f29f621  evidence/r10_diag-full-late.log
+8f01692e776779ed1441538bb32f3e385166aee01c9add518c4159d8061c4561  evidence/r10_full-hv-uart.log
+59b80f6b2af03de077ebdfd60f441868c8eae2d30a935efa8f01e08d17b4e70e  evidence/r10_g13-17.log
+a5fe68dd876cb4e96a41d9db0b1b2d33eb30bb2c1564398896cb343dfcfa422f  evidence/r10_g13-18.log
+75965d1c66acf3cc3e93be516fed2ee56fefb045f8cc61e87997acf487292de3  evidence/r10_g13_replay.sh
+484808cade4d81aebf8005de9a44ddfb91d49a3bb006982ce702d7c19be2cad6  evidence/r10_g13-summary.txt
+f9a981c14d3d214985adf2cee73affc167420a4633aac6213ab57a8bb80e115e  evidence/r10_gdb-indept.txt
+c055c31b97dd162d914585638df6e64eb33978ed2c4e4982b3d02c44d2ec8f72  evidence/r10_inject-staging-meta.log
+f63cfeed7bac43fedde70083877eb9d3f15a509db2cd26237b9a90b1868df770  evidence/r10_m8-config-map.txt
+91966d55019f77d3b1c338127bbb01b84541f629f279596b33b0c68f1c70bb06  evidence/r10_rerun-failures.log
+d6bc1624d084ddd8a32f1486c5b8aa874ad40ae9388f0a05bbdd259767e603af  evidence/r10_reverse-hv-uart.log
+8dbe2da13a48037acb9f9fe59bed371e67620f3d562ae1e5e02e7a869188114e  evidence/r10_reverse-service.log
+9842d9aeeeb8b889dfa9b2e6c830227c916f19872be29976393da3497bd80fd5  evidence/r10_reverse_service_shim_owner.py
+cc7e4f7483e5be3379527ab6dc4af2a2a3854522e142851de03e63cbe2adcb51  evidence/r10_reverse-vm-uart.log
+40272aa38e41c670ede9746f20631cfd440ef6e9d2e457cd25f931febd88b7b8  evidence/r10_ss-4444.txt
+7a00e589ae9b9268257cc2a723cf3f9329c2f5feb80e458a51868cc395a68645  evidence/r10_static-evidence.log
+b8a8fb1f7831fd0329025540cb14fcbdaaa3e255233fd19137a99c3c6246d56d  evidence/r10_tally.sh
+b83727cb3fc9441986f976a2ef884d0c59253a97f5d974dfc6995f63696d53a2  evidence/r10_tcp-chardev-race.log
 21f4e6f29e10f477215c628a95a5df399edae2c8e2f0f518bef5603a30379dc4  evidence/r3_ci_assert_extract.sh
 438cd0f8f67c757804cccfd0c017b6a9b790876b2769d20de63ebdf4c2ce6fbf  evidence/r3_ci_assert_local.sh
 8e7538486e3466de75be15d8b56ace76fceaffa6a6141b711fdcb9b308ed9a7c  evidence/r3_inj_control.gdb
@@ -115,7 +140,7 @@ cd684454cf3949b8544b73697f3f0867dcc809c85177e93218e9446c4b1f8245  evidence/r6_ta
 672c6b2a02a863ea9247dbb63c851c0e8c8bc60b99a5ee844c42cd90035f3cbc  evidence/r8_inject_3.log
 d1b05ea5aa4365924d127d5a1a937cd67ae96c803654f7c358a1f7110c6dfac1  evidence/r8_merge_check.out
 845d516c58e0d0839b4291ec13ce4a749879041d8c0d5ccdb19c233ed143f0bf  evidence/r8_tally.sh
-06bf49212cc992d926bb28dd61ab26f2124b9099963b5ecdc702e141765fe030  evidence/README.md
+c54be860e26545ed6bfe9cee493e7401e43b30cc7a68a40edd78b70fefa3ab5d  evidence/README.md
 d0ecebce2a5d3b42020b34c920cf5ff7ad491d99038a2e9307533b83aff27ced  evidence/reuse-lint.out
 4c1e52a8fb5afa2c37c25c28ccccdc94775122a478385c6370efca209605187f  evidence/run1.out
 fec7d7d2733ec75dea9bc09d2e8761103bb6fa5acb5747c84317633931fa836d  evidence/run2.out
@@ -225,6 +250,27 @@ d8d91255efc3fa8d6ac0251b404b317753730b9c9c441c0da787119f17ab7d1b  method/code-re
 # evidence/r8_inject_3.log  <-  /tmp/r8_inject_3.log（同上，第 3/3 次）
 # evidence/r8_merge_check.out  <-  主会话实跑输出（.firecrawl/rc/r8_merge_check.sh；无外部原件；18 条只读命令，见 findings round8 §8）
 # evidence/r8_tally.sh  <-  主会话撰写（无外部原件；CAL-06 落成物）
+# evidence/r10_build-cwd-probe.log  <-  主会话实跑输出（工作区根与 murus/ 两 cwd 的 build-all 末段探针；无外部原件）
+# evidence/r10_cal21-bash-e-proof.log  <-  主会话实跑输出（bash vs bash -eo pipefail 两向证明与 step 脚本统计；无外部原件）
+# evidence/r10_diag-console-late.log  <-  主会话实跑输出（tmp 副本 diag-console-late.py 迟到连接对照；无外部原件）
+# evidence/r10_diag-full-late.log  <-  主会话实跑输出（tmp 副本 diag-full-late.py 迟到连接对照；无外部原件）
+# evidence/r10_full-hv-uart.log  <-  gates/tmp-1cafb61/raw/（qemu-4vm-full 失败时 hv UART0 日志）
+# evidence/r10_g13-17.log  <-  gates/tmp-1cafb61/raw/（step 17 逐行复跑原始日志）
+# evidence/r10_g13-18.log  <-  gates/tmp-1cafb61/raw/（step 18 逐行复跑原始日志）
+# evidence/r10_g13_replay.sh  <-  主会话撰写（G13 逐行复跑脚本；无外部原件）
+# evidence/r10_g13-summary.txt  <-  gates/tmp-1cafb61/raw/（G13 19 条 rc 与耗时汇总）
+# evidence/r10_gdb-indept.txt  <-  主会话实跑输出（失败时 gdb 附着 4 vCPU 状态；无外部原件）
+# evidence/r10_inject-staging-meta.log  <-  主会话实跑输出（scenarios.json staging 数值字段注入后 check-rename／scenario.py 输出；无外部原件）
+# evidence/r10_m8-config-map.txt  <-  主会话实跑输出（11 份配置 VM→image 表与角色镜像 SHA；无外部原件）
+# evidence/r10_rerun-failures.log  <-  主会话实跑输出（三场景失败独立复跑记录；无外部原件）
+# evidence/r10_reverse-hv-uart.log  <-  gates/tmp-1cafb61/raw/（N-32 注入时 hv UART0 日志）
+# evidence/r10_reverse-service.log  <-  主会话实跑输出（N-32 注入脚本判定输出；无外部原件）
+# evidence/r10_reverse_service_shim_owner.py  <-  主会话撰写（N-32 反向注入脚本；无外部原件）
+# evidence/r10_reverse-vm-uart.log  <-  gates/tmp-1cafb61/raw/（N-32 注入时 VM UART 日志）
+# evidence/r10_ss-4444.txt  <-  主会话实跑输出（失败瞬间 4444 端口 socket 状态；无外部原件）
+# evidence/r10_static-evidence.log  <-  主会话实跑输出（A–Q 段静态取证；无外部原件）
+# evidence/r10_tally.sh  <-  主会话撰写（无外部原件；CAL-06 落成物）
+# evidence/r10_tcp-chardev-race.log  <-  主会话实跑输出（纯 QEMU TCP chardev 竞态探针；无外部原件）
 # evidence/mimic-g1g5.log  <-  .firecrawl/rc/mimic-g1g5.log
 # evidence/mimic-g5.log  <-  .firecrawl/rc/mimic-g5.log
 # evidence/reuse-lint.out  <-  .firecrawl/rc/reuse-lint.out

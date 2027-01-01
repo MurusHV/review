@@ -1,0 +1,5 @@
+TEST: qemu-4vm-full: Cumulative 4-VM + TDM + IPC + virtio + SMMU/PCIe + console reference (prefix=Ctrl-A 0x01)
+    Finished `release` profile [optimized] target(s) in 0.01s
+qemu-4vm-full: 4 VMs, SMMU/PCIe + virtio, 6 paired IPC channels, guest2 2-vCPU TDM, dual-UART console mux and focus/pause/help verified
+RESULT: PASS (scenario=qemu-4vm-full)
+RC=0

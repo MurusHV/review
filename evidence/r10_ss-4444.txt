@@ -1,0 +1,2 @@
+CLOSE-WAIT 0      0                  127.0.0.1:60178               127.0.0.1:4444  users:(("python3",pid=341052,fd=5))         
+LISTEN 0      1          127.0.0.1:4444       0.0.0.0:*    users:(("qemu-system-aar",pid=341169,fd=14))

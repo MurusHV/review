@@ -1,0 +1,111 @@
+=== rerun full 22:13:27 ===
+python3 tools/scenario.py test qemu-4vm-full
+Plan: scenario=qemu-4vm-full action=test
+  target: Cumulative 4-VM + TDM + IPC + virtio + SMMU/PCIe + console reference
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-full.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-full.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3,iommu=smmuv3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-A (0x01); source: crates/platform-qemu-virt/config/qemu-4vm-full.toml
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 300s; estimated duration: 240s; success: cumulative product-form PASS: 4 VMs + TDM vCPU1, SMMU audit/lock/probe/pcie, virtio blk/net/serial, guest1 net/vsock, 6 paired IPC channels, dual-UART console focus/pause/help
+  script: /usr/bin/python3 tools/test-full.py --scenario qemu-4vm-full
+  exec: /usr/bin/python3 <WS>/murus/tools/test-full.py --scenario qemu-4vm-full
+TEST: qemu-4vm-full: Cumulative 4-VM + TDM + IPC + virtio + SMMU/PCIe + console reference (prefix=Ctrl-A 0x01)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.67s
+Traceback (most recent call last):
+  File "<WS>/murus/tools/test-full.py", line 410, in <module>
+    raise SystemExit(main())
+  File "<WS>/murus/tools/test-full.py", line 243, in main
+    hv, uart1 = wait_combined(
+  File "<WS>/murus/tools/test-full.py", line 169, in wait_combined
+    raise AssertionError(
+AssertionError: qemu-4vm-full boot: timeout after 300s; missing=['[primacy] guest', '[service] linux booted', '[guest1] linux booted', '[guest2] linux booted', '[service] virtio_blk virtio0: [vda]', '[guest1] net test: PASS', '[guest1] vsock test: PASS', '[guest1] linux ipc test exit 0', '[guest2] linux ipc test exit 0', '[guest2] smp: Brought up 1 node, 2 CPUs', '[guest2] CPU1: Booted secondary processor', '[primacy] primacy', '[primacy] stub alive uptime=', '[service] murus-role: service', '[guest1] murus-role: guest1', '[guest2] murus-role: guest2', '[primacy] ipc sent c0', '[guest1] [ipc-linux] recv PASS channel=0 from=0', '[guest1] [ipc-linux] send PASS channel=1 to=0', '[primacy] ipc recv c1 m2-c1', '[primacy] ipc sent c2', '[guest2] [ipc-linux] recv PASS channel=2 from=0', '[guest2] [ipc-linux] send PASS channel=3 to=0', '[primacy] ipc recv c3 m3-c3', '[guest1] [ipc-linux] send PASS channel=4 to=3', '[guest2] [ipc-linux] recv PASS channel=4 from=2', '[guest2] [ipc-linux] send PASS channel=5 to=2', '[guest1] [ipc-linux] recv PASS channel=5 from=3']; tail=' cntpct=0x5f903fe reload=0x5f807f5..0x5f80850\n[switch 14] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f94076 reload=0x5f8477f..0x5f847d6\n[switch 15] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f99aef reload=0x5f8807e..0x5f880bc\n[switch 15] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fa22b8 reload=0x5f929a0..0x5f929f4\n[switch 15] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fa8d6e reload=0x5f9914a..0x5f991e4\n[switch 16] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fac604 reload=0x5f9ce16..0x5f9ce54\n[switch 16] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fb447a reload=0x5fa493d..0x5fa498c\n[switch 16] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fbb278 reload=0x5fab5e9..0x5fab643\n[switch 17] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fbe5d3 reload=0x5faea1c..0x5faea55\n[switch 17] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fc6a03 reload=0x5fb6b3e..0x5fb6b99\n[switch 17] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fcd6da reload=0x5fbda56..0x5fbdaa4\n[switch 18] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fd0a1c reload=0x5fc11f5..0x5fc122b\n[switch 18] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fdb0cd reload=0x5fcb3dc..0x5fcb489\n[switch 18] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fdf7ba reload=0x5fcfdb3..0x5fcfdfc\n[switch 19] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fe3557 reload=0x5fd3a97..0x5fd3ace\n[switch 19] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fee40b reload=0x5fde453..0x5fde4d1\n[switch 19] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5ff25a6 reload=0x5fe1b4e..0x5fe1b85\n[switch 20] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ff6484 reload=0x5fe66b1..0x5fe66ee\n[switch 20] core=2 vm=2 vcpu=0 counter=0 cntpct=0x60013d1 reload=0x5ff18cc..0x5ff1955\n[switch 20] core=3 vm=3 vcpu=0 counter=0 cntpct=0x6005665 reload=0x5ff56b3..0x5ff57aa\n[switch 21] core=0 vm=0 vcpu=0 counter=0 cntpct=0x600915b reload=0x5ff9504..0x5ff9687\n[switch 21] core=2 vm=2 vcpu=0 counter=0 cntpct=0x60140ea reload=0x60045ed..0x600465e\n[switch 21] core=3 vm=3 vcpu=0 counter=0 cntpct=0x6018028 reload=0x6008720..0x6008795\n[smmu] shim->linux switch vm1 entry=0x58000000 dtb=0x67ffe000\n'
+make: *** [Makefile:48：test] 错误 1
+RC_FULL=2
+=== rerun console 0x1d 22:18:28 ===
+python3 tools/scenario.py test qemu-4vm-console
+Plan: scenario=qemu-4vm-console action=test
+  target: Dual-UART 4-VM console mux, tty and escape semantics
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-console.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-console.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-] (0x1d); source: CONSOLE_ESCAPE
+  note: CONSOLE_ESCAPE overrides [hypervisor] console_escape at build time; the hypervisor is rebuilt with this prefix
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 140s; estimated duration: 120s; success: dual-UART console semantics PASS (tagged UART0 log, focused UART1 raw, configurable escape, tty/respawn, pause/log-only, drop counters, QEMU monitor smoke)
+  script: /usr/bin/python3 tools/test-console.py --scenario qemu-4vm-console
+  exec: /usr/bin/python3 <WS>/murus/tools/test-console.py --scenario qemu-4vm-console
+TEST: qemu-4vm-console: Dual-UART 4-VM console mux, tty and escape semantics (prefix=Ctrl-] 0x1d, source=CONSOLE_ESCAPE)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.70s
+qemu-4vm-console: escape=Ctrl-] dual-UART semantics PASS (focus/log-only/pause/tty/respawn/drop counters/QEMU monitor)
+RESULT: PASS (scenario=qemu-4vm-console)
+RC_CONSOLE1D=0
+=== rerun single-uart 0x01 22:18:50 ===
+python3 tools/scenario.py test qemu-4vm-single-uart
+Plan: scenario=qemu-4vm-single-uart action=test
+  target: Single-UART 4-VM shared log and console mux scenario
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-A (0x01); source: crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 140s; estimated duration: 60s; success: single-UART shared-channel console semantics PASS (tagged EL2/VM log, focused raw, log-only, configurable escape, no heap/busy-wait ring)
+  script: /usr/bin/python3 tools/test-single-uart.py --scenario qemu-4vm-single-uart
+  exec: /usr/bin/python3 <WS>/murus/tools/test-single-uart.py --scenario qemu-4vm-single-uart
+TEST: qemu-4vm-single-uart: Single-UART 4-VM shared log and console mux scenario (prefix=Ctrl-A 0x01, source=crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.60s
+Traceback (most recent call last):
+  File "<WS>/murus/tools/test-single-uart.py", line 261, in <module>
+    raise SystemExit(main())
+  File "<WS>/murus/tools/test-single-uart.py", line 166, in main
+    cc.wait_log(
+  File "<WS>/murus/tools/console_check.py", line 129, in wait_log
+    raise AssertionError(
+AssertionError: qemu-4vm-single-uart boot: timeout after 90s; missing=['vms=4', '[primacy] primacy', '[primacy] stub alive uptime=', '[service] murus-role: service', '[guest1] murus-role: guest1', '[guest2] murus-role: guest2', 'escape prefix=Ctrl-A (0x01) single-uart', '[primacy] guest', '[service] linux booted', '[guest1] linux booted', '[guest2] linux booted']; tail=''
+make: *** [Makefile:48：test] 错误 1
+RC_SINGLE=1:2
+=== rerun console 0x1d again 22:20:21 ===
+python3 tools/scenario.py test qemu-4vm-console
+Plan: scenario=qemu-4vm-console action=test
+  target: Dual-UART 4-VM console mux, tty and escape semantics
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-console.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-console.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-] (0x1d); source: CONSOLE_ESCAPE
+  note: CONSOLE_ESCAPE overrides [hypervisor] console_escape at build time; the hypervisor is rebuilt with this prefix
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 140s; estimated duration: 120s; success: dual-UART console semantics PASS (tagged UART0 log, focused UART1 raw, configurable escape, tty/respawn, pause/log-only, drop counters, QEMU monitor smoke)
+  script: /usr/bin/python3 tools/test-console.py --scenario qemu-4vm-console
+  exec: /usr/bin/python3 <WS>/murus/tools/test-console.py --scenario qemu-4vm-console
+TEST: qemu-4vm-console: Dual-UART 4-VM console mux, tty and escape semantics (prefix=Ctrl-] 0x1d, source=CONSOLE_ESCAPE)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.61s
+Traceback (most recent call last):
+  File "<WS>/murus/tools/test-console.py", line 267, in <module>
+    raise SystemExit(main())
+  File "<WS>/murus/tools/test-console.py", line 170, in main
+    cc.assert_drop_status_and_help(link, escape)
+  File "<WS>/murus/tools/console_check.py", line 219, in assert_drop_status_and_help
+    focus(link, escape, 1, "primacy", min(timeout, 10.0))
+  File "<WS>/murus/tools/console_check.py", line 146, in focus
+    link.expect(
+  File "<WS>/murus/tools/console_check.py", line 72, in expect
+    raise AssertionError(
+AssertionError: console: timeout waiting for focus=primacy b'focus=primacy prefix=Ctrl-] (0x1d)'; tail=b''
+make: *** [Makefile:48：test] 错误 1
+RC_CONSOLE1D_B=2

@@ -1,0 +1,82 @@
+[Murus] Type-1 hypervisor booting
+[Murus] running at EL2 on aarch64
+[Murus] smmu audit coverage: table=4096 bytes registers=21
+[smmu] enumerate channels: mmio=checked alias=N/A qemu-single-window secure_el3=N/A qemu-no-el3 power_clock_reset=N/A qemu-virt
+[Murus] config name="qemu-4vm-full" hash=0x368a3ecfd2d8e13f vms=4 smp=1
+[Murus] vm0 name="primacy" entry=0x50000000 uart=0xa000000 pcpu=0
+[Murus] vm-state vm=primacy idx=0 state=running reason=none seq=0
+[Murus] vm1 name="service" entry=0x60000000 uart=0xa001000 pcpu=1
+[Murus] vm-state vm=service idx=1 state=running reason=none seq=0
+[Murus] vm2 name="guest1" entry=0x68000000 uart=0xa002000 pcpu=2
+[Murus] vm-state vm=guest1 idx=2 state=running reason=none seq=0
+[Murus] vm3 name="guest2" entry=0x78000000 uart=0xa003000 pcpu=3
+[Murus] vm-state vm=guest2 idx=3 state=running reason=none seq=0
+[Murus] entering VM0 (timer-driven preemption every 1ms)
+[switch 1] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5e91e8b reload=0x5e5c523..0x5e5c807
+[switch 1] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5e9314e reload=0x5e7607b..0x5e76152
+[switch 1] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5e9235a reload=0x5e760f2..0x5e7611f
+[smmu] audit ok entries=64 registers=21 table_hash=0xd891e967f23822f7 state_hash=0x3a59438c1f5f5cf7
+[switch 2] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5eb2a5a reload=0x5e9c569..0x5e9c5d9
+[switch 2] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5eb2afb reload=0x5e9c471..0x5e9c523
+[smmu] lock ok vm=1 vttbr_table=0x4f100000 pcie_mapped=1 smmu_mmio=AccessNone window_ticks=253271
+[switch 2] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5ec0058 reload=0x5ea891c..0x5eaabd1
+[switch 3] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5ecc234 reload=0x5eb675e..0x5eb67c8
+[switch 1] core=1 vm=1 vcpu=0 counter=0 cntpct=0x5ecd8e1 reload=0x5e90953..0x5e90a3e
+[switch 3] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ecf5f2 reload=0x5ebdb78..0x5ebdc6c
+[switch 3] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5edf6f3 reload=0x5ecbf3c..0x5ecc010
+[switch 4] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5ee606c reload=0x5ed0b30..0x5ed0bc1
+[smmu] lock probe fault vm1 write=1 esr=0x939f004f far=0x9050020 state_unchanged=1
+[switch 4] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ef208a reload=0x5ede71f..0x5ede803
+[switch 4] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5ef90b2 reload=0x5ee54ef..0x5ee55ac
+[switch 5] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5eff2a2 reload=0x5eeaad4..0x5eeab66
+[switch 5] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f085f7 reload=0x5ef8586..0x5ef8688
+[switch 5] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f0f1e8 reload=0x5efef6a..0x5eff07c
+[switch 6] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f14798 reload=0x5f03a98..0x5f03b11
+[switch 6] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f1cbe4 reload=0x5f0cbf3..0x5f0cc6f
+[switch 6] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f24515 reload=0x5f143ac..0x5f145e3
+[switch 7] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f29d77 reload=0x5f18239..0x5f18290
+[switch 7] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f31c6a reload=0x5f215c1..0x5f2163d
+[switch 7] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f39278 reload=0x5f29447..0x5f29526
+[switch 8] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f3e2ee reload=0x5f2cef3..0x5f2cf4e
+[switch 8] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f4633f reload=0x5f36759..0x5f367c4
+[switch 8] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f4dc34 reload=0x5f3e042..0x5f3e108
+[switch 9] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f54891 reload=0x5f41df6..0x5f41e4e
+[switch 9] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f5bc71 reload=0x5f4b50e..0x5f4b5bc
+[switch 9] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f63659 reload=0x5f5395b..0x5f53bb5
+[switch 10] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f67311 reload=0x5f57663..0x5f576b8
+[switch 10] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f707e3 reload=0x5f6042c..0x5f60495
+[switch 10] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f75eaa reload=0x5f66079..0x5f660e0
+[switch 11] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f79781 reload=0x5f69d52..0x5f69da9
+[switch 11] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f84d3a reload=0x5f74e80..0x5f74ee9
+[switch 11] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f8971d reload=0x5f788a8..0x5f78905
+[switch 12] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5f8c77c reload=0x5f7bf3b..0x5f7bf90
+[switch 12] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5f99454 reload=0x5f8943f..0x5f8952f
+[switch 12] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5f9eec1 reload=0x5f8ef35..0x5f8f08f
+[switch 13] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fa56c3 reload=0x5f930b4..0x5f93151
+[switch 13] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fadda9 reload=0x5f9db44..0x5f9dbeb
+[switch 13] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fb4979 reload=0x5fa463f..0x5fa477d
+[switch 14] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fba8ab reload=0x5fa91c8..0x5fa92b8
+[switch 14] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fc0cda reload=0x5fb04d2..0x5fb0521
+[switch 14] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fc9e0e reload=0x5fb9a3b..0x5fb9af5
+[switch 15] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fd1309 reload=0x5fc17c1..0x5fc1dd8
+[switch 15] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fd4e9a reload=0x5fc552f..0x5fc559b
+[switch 15] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5fde427 reload=0x5fce93f..0x5fce9d6
+[switch 16] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5fe3a57 reload=0x5fd3c4f..0x5fd3cad
+[switch 16] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5fe722a reload=0x5fd7194..0x5fd71d3
+[switch 16] core=3 vm=3 vcpu=0 counter=0 cntpct=0x5ff28a2 reload=0x5fe2c1f..0x5fe2c9d
+[switch 17] core=0 vm=0 vcpu=0 counter=0 cntpct=0x5ff9a6f reload=0x5fe9816..0x5fe984e
+[switch 17] core=2 vm=2 vcpu=0 counter=0 cntpct=0x5ff9a7f reload=0x5fe647b..0x5fe64d6
+[switch 17] core=3 vm=3 vcpu=0 counter=0 cntpct=0x6008964 reload=0x5ff8a80..0x5ff8b42
+[switch 18] core=0 vm=0 vcpu=0 counter=0 cntpct=0x600ec04 reload=0x5ffc5b1..0x5ffc5f2
+[switch 18] core=2 vm=2 vcpu=0 counter=0 cntpct=0x601233b reload=0x6000eca..0x6000f22
+[switch 18] core=3 vm=3 vcpu=0 counter=0 cntpct=0x601e8d1 reload=0x600ea8f..0x600f141
+[switch 19] core=0 vm=0 vcpu=0 counter=0 cntpct=0x6024bbc reload=0x6012c94..0x6012d03
+[switch 19] core=2 vm=2 vcpu=0 counter=0 cntpct=0x60262ea reload=0x6015f2a..0x6015f95
+[switch 19] core=3 vm=3 vcpu=0 counter=0 cntpct=0x60349db reload=0x6024827..0x60248f7
+[switch 20] core=0 vm=0 vcpu=0 counter=0 cntpct=0x6039256 reload=0x6028315..0x6028382
+[switch 20] core=2 vm=2 vcpu=0 counter=0 cntpct=0x603e260 reload=0x602bf65..0x602bfd5
+[switch 20] core=3 vm=3 vcpu=0 counter=0 cntpct=0x604ad99 reload=0x603b167..0x603b846
+[switch 21] core=0 vm=0 vcpu=0 counter=0 cntpct=0x605102c reload=0x603f09b..0x603f0fc
+[switch 21] core=2 vm=2 vcpu=0 counter=0 cntpct=0x605636f reload=0x604273c..0x60427b1
+[switch 21] core=3 vm=3 vcpu=0 counter=0 cntpct=0x6060b9a reload=0x6050a43..0x6050b53
+[smmu] shim->linux switch vm1 entry=0x58000000 dtb=0x67ffe000

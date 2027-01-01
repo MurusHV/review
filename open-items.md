@@ -12,12 +12,12 @@
 
 | 前缀 | 含义 | 定义位置 | 参与派活？ |
 | --- | --- | --- | --- |
-| `N-` | 各轮新发现**缺陷**，跨轮连续编号（N-1～N-30，不复用） | 各轮 findings §4 | 是（handoff 按 N 派活） |
+| `N-` | 各轮新发现**缺陷**，跨轮连续编号（N-1～N-35，不复用） | 各轮 findings §4 | 是（handoff 按 N 派活） |
 | 字母＋数字（A1～F4） | 首轮**交付动作**编号（22 个），不是缺陷编号 | `handoff-20261128-milestone.md` §1 | 是（第二、三轮按动作派活） |
 | `HA-`／`ND-`／`RC-`／`SUS-` | reviewer **取证条目**：每核假设／非确定性／竞态／疑似 | `findings/20261128-milestone-*.md` | 否（仅证据） |
 | `U-` | 首轮**无法判定项**（需求层 U 表 6 条＋一致性层 U-1～U-7；首轮合计 14 的口径见 log §5） | 首轮 findings 的 U 表 | 否（闭合后转动作或 N） |
 | `H-1` | 首轮唯一 **P0**（RC-05 ＋需求层第 18 行合并升级，2026-11-28 11:11 人工裁决） | `handoff-20261128-milestone.md` §1.1 | 是（已闭合） |
-| `CAL-` | 主会话**自查更正**（01～17） | 各轮 findings §7 | 否（方法记录） |
+| `CAL-` | 主会话**自查更正**（01～21） | 各轮 findings §7 | 否（方法记录） |
 
 ### 0.2 首轮动作编号（22 个：A1～F4）
 
@@ -46,7 +46,7 @@
 | F3 | SPDX 头＋`LICENSES/`＋REUSE 进 CI | 已修 | — |
 | F4 | 给 ADR-005 的「unsafe 密度」定口径 | 未修 | 第三轮 §4.1 定案「落点清单相等制」→ 第四轮修 3/4 → 第五轮判四项全已修（N-13／N-14／N-15／N-21／N-23 闭合；残 N-28）→ **N-28 第六轮关闭，整行关闭** |
 
-### 0.3 N 编号（30 条）
+### 0.3 N 编号（35 条）
 
 **第二轮（N-1～N-5，定义见 `findings/20261128-round2-develop-verification.md` §4）**
 
@@ -103,6 +103,16 @@
 | N-29 | 步 5 交付证据仍缺 3 项（TAB／JSON 硬门／逐条命令＋rc；反向注入无命令与 rc） | P3 | 已关闭（第七轮）：提交 `0628e91` 三项证据齐（TAB 三形态 rc 2／1／0、JSON 两向 rc 0／1／1、反向三向命令＋rc）（findings round7 §2 步 3） |
 | N-30 | §6 文本两处精度：§6.3「三条命令」vs 四条；trap 类覆盖声明过宽（el2／lower unexpected 无触发路径） | P3 | 已关闭（第七轮）：`三条 grep 命令`＝1／旧句 0、`防御路径`＝1、全仓 `Exercised by`＝0；M-p／M-q／M-r 三杀（findings round7 §2 步 1-2、§3） |
 
+**第十轮（N-31～N-35，定义见 `findings/20270101-round10-phase1-5-verification.md` §3／§2）**
+
+| 编号 | 问题 | 等级 | 现状 |
+| --- | --- | --- | --- |
+| N-31 | console TCP 测试连接竞态：`console_check` 遇对端关闭静默 break，场景随机超时（full 301 s／console 0x1d／single-uart 0x02） | P1 | 开放（第十轮） |
+| N-32 | shim-owner（service）`reset_vm` 只校验 shim 不校验 service Linux 镜像；重启报 completed／running 后 LOCK FAILED 整机复位 | P1 | 开放（第十轮） |
+| N-33 | `scenarios.json` 顶层 `staging` 的 base／max_len／kind 无机器校验（第二真值） | P2 | 开放（第十轮） |
+| N-34 | 注释与实现漂移 + 「M6」里程碑命名残留 | P3 | 开放（第十轮） |
+| N-35 | `build-primacy-stub.sh` 依赖调用时 cwd（工作区根 E0463 rc=101／murus 下 rc=0） | P2 | 开放（第十轮） |
+
 ### 0.4 使用提示
 
 - 看到「C2 判未修」：查 §0.2 的 C2 行——它指「内存布局单源化」这个动作，其缺陷化身是 N-9。
@@ -124,9 +134,15 @@
 | N-29 | 第六轮 | 步 5 交付证据缺 3 项（TAB／JSON 硬门／逐条命令＋rc） | **已关闭（第七轮）**：`0628e91` 提交信息三项均含「命令原文＋rc＋关键输出行」（TAB rc 2／1／0、JSON 两向 rc 0／1／1、反向三向各 rc=0，变异先验证生效） | — |
 | N-30 | 第六轮 | §6.3「三条命令」vs 四条；trap 类覆盖声明过宽（el2／lower unexpected 无触发路径） | **已关闭（第七轮）**：`三条 grep 命令`＝1、旧句 0、`防御路径`＝1、全仓 `Exercised by`＝0；M-p／M-q／M-r 全部被杀且恢复绿 | — |
 
-**已整体关闭**（不逐条列）：第二轮 N-1～N-5 经第三轮核实判已修；第三轮 N-6／N-7／N-10／N-11 主体经第四轮判已修（残留见 N-17／N-19／N-20／N-12／N-16）；第三轮 A3「部分」转出的 N-6～N-8 已按步骤处置；第三轮 N-8 主体（选／计解耦）已修，残留 N-17。**第四轮 N-12～N-24 经第五轮核实全部判已修**（findings/20261202 §2 逐条：硬门 1 两向、rc 断言、ram_mib 单源、evidence／category／白名单四向、自切换／阈值／reload、AOU-005／ADR-005 文本）；C2 随 N-18 关闭。**第五轮 N-25～N-28 经第六轮核实全部判已修**（findings/20261203 §2 步 1-4 与 §3 反向三向）；E1、F4 两行随 N-25～N-28 整行关闭。**第六轮 N-29～N-30 经第七轮核实全部判已修**（findings/20261203-round7 §2 三步与 §3 文案项三杀）；**§1 当前开放项自此为 0 条**。
+| N-31 | 第十轮 | console TCP 测试连接竞态致场景随机超时（full／console 0x1d／single-uart 0x02） | **开放（第十轮）** | 三场景连跑 3/3 PASS 且去掉 0.6 s 延迟补丁；EOF 即时失败信息含 `peer closed`（findings round10 §3 N-31、handoff §1 步 2） |
+| N-32 | 第十轮 | shim-owner `reset_vm` 只校验 shim，service Linux 镜像破坏时重启误报完成后整机复位 | **开放（第十轮）** | 注入 service staging CRC 破坏 ⇒ `rebuild-failed` 且无 reboot；恢复后 `restart-completed` → `running`（findings round10 §3 N-32、handoff §1 步 1） |
+| N-33 | 第十轮 | `scenarios.json` 顶层 staging 数值字段无机器校验 | **开放（第十轮）** | 注入 `r10_inject-staging-meta.log` 同款改动 ⇒ `make check-rename` rc≠0；恢复 rc=0（findings round10 §3 N-33、handoff §1 步 3） |
+| N-34 | 第十轮 | config-tool／build.rs／image.rs 注释漂移 + 「M6」命名残留 | **开放（第十轮）** | `grep -rn 'M6' crates tools scenarios.json` = 0；注释与 `generate`／`wrap_image` 实情一致（findings round10 §2 N-34、handoff §1 步 5） |
+| N-35 | 第十轮 | `build-primacy-stub.sh` 依赖 cwd | **开放（第十轮）** | 工作区根与 `murus/` 两 cwd 执行 `build-all.sh` 均 rc=0 且产物字节一致（findings round10 §2 N-35、handoff §1 步 4） |
 
-## 2. 模式复发分析（2026-12-01 第四轮；2026-12-02 补第五轮 §2.5；2026-12-03 补第六轮 §2.6、第七轮 §2.7、第八轮 §2.8；2026-12-17 补第九轮 §2.9）
+**已整体关闭**（不逐条列）：第二轮 N-1～N-5 经第三轮核实判已修；第三轮 N-6／N-7／N-10／N-11 主体经第四轮判已修（残留见 N-17／N-19／N-20／N-12／N-16）；第三轮 A3「部分」转出的 N-6～N-8 已按步骤处置；第三轮 N-8 主体（选／计解耦）已修，残留 N-17。**第四轮 N-12～N-24 经第五轮核实全部判已修**（findings/20261202 §2 逐条：硬门 1 两向、rc 断言、ram_mib 单源、evidence／category／白名单四向、自切换／阈值／reload、AOU-005／ADR-005 文本）；C2 随 N-18 关闭。**第五轮 N-25～N-28 经第六轮核实全部判已修**（findings/20261203 §2 步 1-4 与 §3 反向三向）；E1、F4 两行随 N-25～N-28 整行关闭。**第六轮 N-29～N-30 经第七轮核实全部判已修**（findings/20261203-round7 §2 三步与 §3 文案项三杀）；**§1 当前开放项自此为 0 条**（第九轮保持）。**第十轮新增开放 5 条**（N-31～N-35，见上表与 [handoff-20270101-round10.md](handoff-20270101-round10.md)）。
+
+## 2. 模式复发分析（2026-12-01 第四轮；2026-12-02 补第五轮 §2.5；2026-12-03 补第六轮 §2.6、第七轮 §2.7、第八轮 §2.8；2026-12-17 补第九轮 §2.9；2027-01-01 补第十轮 §2.10）
 
 13 条新发现中 **11 条属既有模式**，仅 2 条新类型。按主血缘归类（交叉归属只备注、不重复计数）：
 
@@ -209,6 +225,20 @@
 
 机制判断：这是 §2.4 第 4 条「自证同源」在门禁复现维度上的实例——review 侧用自家脚本替代「CI 真跑」，而脚本从未与 ci.yml 对账；12-16 之前没有任何一次真实 runner 执行，所以「本机发现不了 CI 缺陷」是结构性必然。加固已实施（`run-gates.sh` v2：G0 全 `run:` 块 `bash -n`、G6／G10／G11 原样执行提取件、G9b 版本同源＋仓库外干净树），判据写入 **CAL-20**。
 
+### 2.10 第十轮补充（2027-01-01，Phase 1.5 首次功能核实）
+
+**5 条新发现（P1 2、P2 2、P3 1）**——本轮对象是 Phase 1.5 新增面（staging 镜像源、四条装载路径、四角色镜像、console 场景），按既有模式归类：
+
+| 模式 | 本轮实例 | 前轮实例 |
+| --- | --- | --- |
+| 隔离语义缺口（失败未遏制） | N-32：shim-owner `reset_vm` 只校验 shim，owner Linux 镜像破坏时先报 completed／running，再在 SMMU 锁定后装载失败走 `exit(2)` ⇒ 非 `test-run` 构建整机复位（findings round10 §3） | N-6／N-7（致命事件被吞、后继 VM 受影响）、N-12（AOU 不实） |
+| 测试驱动／harness 竞态（新类型：连接生命周期） | N-31：`console_check.Link.pump` 遇 EOF 静默 break，`connect` 不校验对端存活 ⇒ 3 场景随机超时；迟到 0.6 s 连接 3/3 PASS（findings round10 §3） | 新增类型（此前竞态都在被测内核侧：SUS-01、N-7） |
+| 文档／注释与实现不符 | N-34：config-tool 头注释与 inputs 注释、`build.rs` 任务数、`image.rs` write_header 调用者、`M6` 命名残留（findings round10 §2） | N-9／N-11／N-21／N-24 |
+| 配置第二真值（单源族） | N-33：`scenarios.json` 顶层 staging 数值字段与 TOML 可漂移且无校验（findings round10 §3） | N-9、C2／N-18（`-m` 与 RAM_SIZE 单源） |
+| 脚本对调用环境隐含依赖（新类型：cwd／toolchain） | N-35：`build-primacy-stub.sh` 未切 cwd／未锁 toolchain，工作区根 rc=101、`murus/` 下 rc=0（findings round10 §2） | 新增类型 |
+
+机制判断：Phase 1.5 的「四条装载路径共用校验」在**运行期重启**这条路径上漏了 shim-owner 分支——与 §2.4 第 2 条「新增入口未挂到既有校验」同源；而 N-31 是首次把「测试夹具自身的失败语义」列为缺陷，前提是它足以让 22 场景门禁随机飘红（P1 定级口径：影响 CI 结论可信度）。
+
 ## 3. 不排期与无法判定（不排期 ≠ 已关闭）
 
 | 项 | 为什么 | 缺什么 | 来源 |
@@ -220,6 +250,7 @@
 | ~~`cargo deny check` advisories~~ | **2026-12-03 第七轮已翻绿**：本机在线 rc=0 四段 ok（advisories/bans/licenses/sources），开发机 `--offline` 同判 rc=0 | — | findings round7 §5 |
 | 开发机侧 geiger／gdb-multiarch 缺失 | 判据执行依赖两工具；开发机自报未跑 | 开发机补装，或交付说明明示由 review 侧代跑（附证据指针） | findings round5 §6 |
 | GitHub Actions 实际结果 | 本工作区不能触发远端 CI；**2026-12-16 已有首个真实运行样本**——两次失败（awk 撇号解析、`reuse-action@v2` 与 `REUSE.toml` 不兼容）均已由 `3be370d`／`3e5be39` 修复，本机 v2 门禁已按同源口径复现（G0／G9b） | main／develop／tag 三个工作流在网页侧的**最终状态**仍需确认（本机无 `gh` 与认证） | findings round9 §6–§8；log.md §2 的 12-17 行 |
+| QEMU 10.2.1 上 N-31 复现确认 | 本机 QEMU 11.1.3；chardev 提前关闭只在 11.1.3 实测到 | CI `Four-VM guest scenarios`／`Console scenarios` 两步日志（本机无 `gh` 与认证） | findings round10 §6；N-31 |
 
 ## 4. 维护规则
 

@@ -1,0 +1,100 @@
+---- CMD: make test SCENARIO=qemu-4vm-console ----
+python3 tools/scenario.py test qemu-4vm-console
+Plan: scenario=qemu-4vm-console action=test
+  target: Dual-UART 4-VM console mux, tty and escape semantics
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-console.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-console.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-A (0x01); source: crates/platform-qemu-virt/config/qemu-4vm-console.toml
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 140s; estimated duration: 120s; success: dual-UART console semantics PASS (tagged UART0 log, focused UART1 raw, configurable escape, tty/respawn, pause/log-only, drop counters, QEMU monitor smoke)
+  script: /usr/bin/python3 tools/test-console.py --scenario qemu-4vm-console
+  exec: /usr/bin/python3 <WS>/murus/tools/test-console.py --scenario qemu-4vm-console
+TEST: qemu-4vm-console: Dual-UART 4-VM console mux, tty and escape semantics (prefix=Ctrl-A 0x01, source=crates/platform-qemu-virt/config/qemu-4vm-console.toml)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.62s
+qemu-4vm-console: escape=Ctrl-A dual-UART semantics PASS (focus/log-only/pause/tty/respawn/drop counters/QEMU monitor)
+RESULT: PASS (scenario=qemu-4vm-console)
+---- CMD: CONSOLE_ESCAPE=0x1d make test SCENARIO=qemu-4vm-console ----
+python3 tools/scenario.py test qemu-4vm-console
+Plan: scenario=qemu-4vm-console action=test
+  target: Dual-UART 4-VM console mux, tty and escape semantics
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-console.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-console.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-] (0x1d); source: CONSOLE_ESCAPE
+  note: CONSOLE_ESCAPE overrides [hypervisor] console_escape at build time; the hypervisor is rebuilt with this prefix
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 140s; estimated duration: 120s; success: dual-UART console semantics PASS (tagged UART0 log, focused UART1 raw, configurable escape, tty/respawn, pause/log-only, drop counters, QEMU monitor smoke)
+  script: /usr/bin/python3 tools/test-console.py --scenario qemu-4vm-console
+  exec: /usr/bin/python3 <WS>/murus/tools/test-console.py --scenario qemu-4vm-console
+TEST: qemu-4vm-console: Dual-UART 4-VM console mux, tty and escape semantics (prefix=Ctrl-] 0x1d, source=CONSOLE_ESCAPE)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.61s
+Traceback (most recent call last):
+  File "<WS>/murus/tools/test-console.py", line 267, in <module>
+    raise SystemExit(main())
+  File "<WS>/murus/tools/test-console.py", line 170, in main
+    cc.assert_drop_status_and_help(link, escape)
+  File "<WS>/murus/tools/console_check.py", line 219, in assert_drop_status_and_help
+    focus(link, escape, 1, "primacy", min(timeout, 10.0))
+  File "<WS>/murus/tools/console_check.py", line 146, in focus
+    link.expect(
+  File "<WS>/murus/tools/console_check.py", line 72, in expect
+    raise AssertionError(
+AssertionError: console: timeout waiting for focus=primacy b'focus=primacy prefix=Ctrl-] (0x1d)'; tail=b''
+make: *** [Makefile:48：test] 错误 1
+---- CMD: make test SCENARIO=qemu-4vm-single-uart ----
+python3 tools/scenario.py test qemu-4vm-single-uart
+Plan: scenario=qemu-4vm-single-uart action=test
+  target: Single-UART 4-VM shared log and console mux scenario
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-A (0x01); source: crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 140s; estimated duration: 60s; success: single-UART shared-channel console semantics PASS (tagged EL2/VM log, focused raw, log-only, configurable escape, no heap/busy-wait ring)
+  script: /usr/bin/python3 tools/test-single-uart.py --scenario qemu-4vm-single-uart
+  exec: /usr/bin/python3 <WS>/murus/tools/test-single-uart.py --scenario qemu-4vm-single-uart
+TEST: qemu-4vm-single-uart: Single-UART 4-VM shared log and console mux scenario (prefix=Ctrl-A 0x01, source=crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.62s
+qemu-4vm-single-uart: escape=Ctrl-A single-UART semantics PASS (shared tagged log/raw channel, focus/log-only/pause/tty/respawn/drop counters)
+RESULT: PASS (scenario=qemu-4vm-single-uart)
+---- CMD: CONSOLE_ESCAPE=0x02 make test SCENARIO=qemu-4vm-single-uart ----
+python3 tools/scenario.py test qemu-4vm-single-uart
+Plan: scenario=qemu-4vm-single-uart action=test
+  target: Single-UART 4-VM shared log and console mux scenario
+  layout: 4 VMs: primacy stub @pCPU0, service Linux @pCPU1, guest1 Linux @pCPU2, guest2 Linux (2 vCPU) @pCPU3
+  config: crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml
+  build: MURUS_CONFIG=crates/platform-qemu-virt/config/qemu-4vm-single-uart.toml ~/.cargo/bin/cargo build --release --target aarch64-unknown-none -p murus-platform-qemu-virt
+  guest artifacts: required (never rebuilt automatically; freshness not checked); build: guests/scripts/build-all.sh; guide: guests/README.md
+  qemu: virt,virtualization=on,gic-version=3 (QEMU 10.2.1 (CI) / 11.1.3 (local))
+  console escape: Ctrl-B (0x02); source: CONSOLE_ESCAPE
+  note: CONSOLE_ESCAPE overrides [hypervisor] console_escape at build time; the hypervisor is rebuilt with this prefix
+  guest console connection: stty raw -echo; nc 127.0.0.1 4444; stty sane (CONSOLE_PORT or --console-port overrides the port)
+  gdb: not required
+  timeout: 140s; estimated duration: 60s; success: single-UART shared-channel console semantics PASS (tagged EL2/VM log, focused raw, log-only, configurable escape, no heap/busy-wait ring)
+  script: /usr/bin/python3 tools/test-single-uart.py --scenario qemu-4vm-single-uart
+  exec: /usr/bin/python3 <WS>/murus/tools/test-single-uart.py --scenario qemu-4vm-single-uart
+TEST: qemu-4vm-single-uart: Single-UART 4-VM shared log and console mux scenario (prefix=Ctrl-B 0x02, source=CONSOLE_ESCAPE)
+   Compiling murus-platform-qemu-virt v0.2.1 (<WS>/murus/crates/platform-qemu-virt)
+    Finished `release` profile [optimized] target(s) in 0.64s
+Traceback (most recent call last):
+  File "<WS>/murus/tools/test-single-uart.py", line 261, in <module>
+    raise SystemExit(main())
+  File "<WS>/murus/tools/test-single-uart.py", line 166, in main
+    cc.wait_log(
+  File "<WS>/murus/tools/console_check.py", line 129, in wait_log
+    raise AssertionError(
+AssertionError: qemu-4vm-single-uart boot: timeout after 90s; missing=['vms=4', '[primacy] primacy', '[primacy] stub alive uptime=', '[service] murus-role: service', '[guest1] murus-role: guest1', '[guest2] murus-role: guest2', 'escape prefix=Ctrl-B (0x02) single-uart', '[primacy] guest', '[service] linux booted', '[guest1] linux booted', '[guest2] linux booted']; tail=''
+make: *** [Makefile:48：test] 错误 1

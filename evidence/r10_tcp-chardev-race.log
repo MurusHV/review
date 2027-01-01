@@ -1,0 +1,11 @@
+QEMU pure chardev race probe (no kernel):
+wait=off delay=0.0 monitor=False echr=False connect_ms=3.1 peer_closed=False qemu_alive=True
+wait=off delay=0.0 monitor=False echr=False connect_ms=0.1 peer_closed=False qemu_alive=True
+wait=off delay=0.0 monitor=False echr=False connect_ms=0.1 peer_closed=True qemu_alive=True
+wait=off delay=0.0 monitor=False echr=False connect_ms=0.1 peer_closed=True qemu_alive=True
+wait=off delay=0.0 monitor=False echr=False connect_ms=0.1 peer_closed=True qemu_alive=True
+wait=off delay=0.3 monitor=False echr=False connect_ms=0.1 peer_closed=False qemu_alive=True
+wait=off delay=0.3 monitor=False echr=False connect_ms=0.2 peer_closed=False qemu_alive=True
+wait=off delay=0.3 monitor=False echr=False connect_ms=0.2 peer_closed=False qemu_alive=True
+wait=off delay=0.3 monitor=True echr=True connect_ms=0.2 peer_closed=False qemu_alive=True
+wait=on delay=0.0 monitor=False echr=False connect_ms=0.1 peer_closed=True qemu_alive=True

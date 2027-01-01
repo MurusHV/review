@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 前置门执行器 v2（2026-12-17 重写）：以 murus/.github/workflows/ci.yml 为**单一真源**。
+# 前置门执行器 v3（2027-01-01 重写）：以 murus/.github/workflows/ci.yml 为**单一真源**。
 #
 # 用法：bash review/run-gates.sh          （从任意目录调用均可，脚本自己 cd 到 murus/）
 # 输出：review/gates/<YYYYMMDD>-<commit>.log（原始逐条命令与退出码）
@@ -7,17 +7,26 @@
 # 边界：只在 murus/target/（.gitignore 已覆盖）与 review/gates/ 内产生文件；
 #       不修改 murus 任何被跟踪文件，不做 git 写操作（不 add/commit/checkout/clean）。
 #
-# ── 相对 v1（G1–G9b 手抄版）的三处修正，见 findings/20261217-gate-fidelity-ci-vs-local.md ──
-# 1. **步骤同源**：G0 逐个提取 ci.yml 的 `run:` 块做 `bash -n`；G6（集成输出断言）、
-#    G10（test-inject）、G11（geiger JSON 硬门 + 集合相等门）直接执行提取出的原文，
-#    不再手抄。v1 只抄了 5 条 grep，漏掉 awk，导致 ci.yml 里「注释撇号截断 awk 程序」
-#    这类壳层解析缺陷在本机连续两轮判绿（GitHub 上必红）。
-# 2. **版本同源**：action 的主版本号跟随其内置工具主版本号（fsfe/reuse-action README）。
-#    本机 reuse 6.3.0 只对 `@v6` 有判定力；与 ci.yml 的 tag 主号不一致时记 UNCHECKED(77)，
-#    不记 PASS。G9b 的扫描对象改为 `git archive HEAD` 的干净树（等价 CI 的 `git clean -fdx`），
-#    避免「工作树里有没有构建产物」改变结论。
-# 3. **补缺失步骤**：G10/G11/G12 进脚本；G7a 改为 CI 原参数（不带 --release），
-#    旧参数保留为 G7a-r 供跨轮比较；G99 只读自检（评审纪律）。
+# ── 相对 v2（2026-12-17）的修正，见 findings/20270101-round10-*.md ──
+# CI 在 Phase 1 重构中改名/重组了步骤：make test-run 与 test-inject 目标删除；
+# build-and-test 改为「Host gates (make check) + 5 个无产物场景」；Linux 场景拆到
+# qemu-guest-scenarios job。v2 的 G5/G6/G7a/G10/G11a 仍硬编码旧步骤名与旧命令，
+# 2027-01-01 首跑因此得到 2×exit 2/101 + 3×UNCHECKED(76)（记于同目录 run1 日志）。
+# v3：
+# 1. G5 改为原样执行 ci.yml 步骤「No-artifact scenarios (make test SCENARIO=...)」；
+# 2. G6 改为原样执行步骤「Host gates (make check)」；原独立 grep/awk 断言步骤已不存在；
+# 3. G7a 采用当前 CI/Makefile 的 `-p` 子集（config-tool 是 host-only，不能进 cross workspace）；
+# 4. G8 扩到 4 个 crate（hv-core/platform-qemu-virt/guest-stub/smmu-shim）；
+# 5. G10 改为本机补充：qemu-4vm-image-reload-reject（CI 已无 Fault-injection regression
+#    步骤；gdb 注入现由该场景承载），缺产物/gdb 记 75/76 不记绿；
+# 6. G11a 按新步骤名「Unsafe hard gate (guest-stub and smmu-shim forbid unsafe)」；
+# 7. 新增 G13：有 guest 产物时原样执行 qemu-guest-scenarios 的两段场景清单，缺产物记 75；
+# 8. 不再保留 G7a-r（旧 cross workspace 参数对重构后的 workspace 结构不适用）。
+# 9. （CAL-21，2027-01-01 补）执行提取步骤统一改为 `bash -eo pipefail`：GitHub Actions 的
+#    默认 shell 是 `bash -eo pipefail`，而 v3 首跑用 `bash`（无 -e），多行 `run:` 块（如步骤 17
+#    的 15 行 make test）中间失败会被后续行掩盖（合成两向证明与逐行复跑见
+#    findings/20270101-round10-*.md；首跑日志 20270101-1cafb61 中 G13 为 75 缺产物，
+#    补产物后的逐行复跑结果另记 evidence/r10_g13-*）。
 # 无法同源的项（Actions runner 实跑、真板、cargo-deny action 打包版本）一律记
 # 「无法判定」，不写「满足」。
 set -uo pipefail
@@ -47,6 +56,26 @@ run() { # run <标签> <备注> <命令...>
   say "$label :: $*"
   (cd "$REPO" && "$@") >>"$LOG" 2>&1
   local rc=$?
+  printf '[%s] exit=%s  (%s)\n' "$label" "$rc" "$note" | tee -a "$LOG"
+  record "$label" "$rc" "$note"
+}
+run_step() { # run_step <标签> <备注> <ci 步骤名> <fallback_rc> [输出文件]
+  local label=$1 note=$2 name=$3 fallback=$4 outfile=${5:-}
+  local f; f=$(step_file "$name")
+  if [ -z "$f" ] || [ "$f" = "-" ]; then
+    say "$label :: ci.yml 中找不到可执行的步骤「$name」→ 无法判定"
+    record "$label" "$fallback" "ci.yml 步骤缺失 → 无法判定"
+    return 0
+  fi
+  say "$label :: 原样执行 ci.yml 步骤「$name」（$STEPS/$f）"
+  if [ -n "$outfile" ]; then
+    (cd "$REPO" && env PYTHONDONTWRITEBYTECODE=1 bash -eo pipefail "$STEPS/$f" </dev/null >"$outfile" 2>&1)
+    local rc=$?
+    cat "$outfile" >>"$LOG"
+  else
+    (cd "$REPO" && env PYTHONDONTWRITEBYTECODE=1 bash -eo pipefail "$STEPS/$f" </dev/null) >>"$LOG" 2>&1
+    local rc=$?
+  fi
   printf '[%s] exit=%s  (%s)\n' "$label" "$rc" "$note" | tee -a "$LOG"
   record "$label" "$rc" "$note"
 }
@@ -171,60 +200,39 @@ cat "$TMP/g0.out" | tee -a "$LOG"
 printf '[G0-ci-syntax] exit=%s（任一 run 块解析失败即 1）\n' "$g0rc" | tee -a "$LOG"
 record "G0-ci-syntax" "$g0rc" "ci.yml 全部 run 块 bash -n"
 
-# ---- G1–G5：与 ci.yml 同名步骤原文等价（make build / cargo test / doctest / fp-audit / test-run）----
-run "G1-build"    "ci.yml: Build hypervisor (cross-compile)"    make build
-run "G2-units"    "ci.yml: Host unit tests"                     cargo test -p murus-hv-core
-run "G3-doctests" "ci.yml: Doctests"                            cargo test --doc --workspace
-run "G4-fp-audit" "ci.yml: fp-audit gate"                       bash tools/fp-audit.sh
-# QEMU 的 `-nographic`（mon:stdio）在 stdin 为 pty 而进程组非终端前台组时，tcsetattr 触发
-# SIGTTOU 被挂起——表现为 timeout 124 且零输出（2026-12-01 4/4 复现；`</dev/null` 下 8/8 通过）。
-# 这是执行器缺陷，不是被测代码缺陷；test-run 不需要终端，故固定重定向 stdin。
-# 本轮起单独 tee 到 $RUNLOG：G6 的 CI 断言只读「本次」输出，不再扫整份累积日志。
-run "G5-test-run" "ci.yml: Integration test（stdin=/dev/null 修 pty 挂起）" \
-  bash -c "set -o pipefail; timeout 30s make test-run </dev/null 2>&1 | tee '$RUNLOG'"
+# ---- G1–G4：本机拆分的构建/单测/doctest/fp-audit（CI 已并入「Host gates (make check)」）----
+run "G1-build"    "本机补充：release hypervisor 构建（CI 由场景构建）" make build
+run "G2-units"    "ci.yml: Host gates 内的 Host unit tests"          cargo test -p murus-hv-core
+run "G2b-units-config" "ci.yml: Host gates 内的 config-tool 单测"    cargo test -p murus-config
+run "G3-doctests" "ci.yml: Host gates 内的 Doctests"                 cargo test --doc --workspace
+run "G4-fp-audit" "ci.yml: Host gates 内的 fp-audit gate"            bash tools/fp-audit.sh
 
-# ---- G6：原样执行 ci.yml 的断言块（grep + awk；路径替换为本次日志）----
-cd "$REPO" || exit 70
-g6_file=$(step_file "Assert integration output")
-g6_rc=76
-if [ -n "$g6_file" ] && [ "$g6_file" != "-" ] && [ -s "$RUNLOG" ]; then
-  say "G6-CI 断言 :: 原样执行 ci.yml 步骤「Assert integration output」（$STEPS/$g6_file）"
-  sed "s#/tmp/test-run.log#$RUNLOG#g" "$STEPS/$g6_file" >"$TMP/g6-assert.sh"
-  (cd "$REPO" && bash "$TMP/g6-assert.sh") >>"$LOG" 2>&1
-  g6_rc=$?
-  printf '[G6-CI-assert] exit=%s（0=五条 grep + awk 单调/量子/双 VM 全过）\n' "$g6_rc" | tee -a "$LOG"
-  record "G6-CI-assert" "$g6_rc" "ci.yml 断言块原文（grep+awk）"
-else
-  say "G6-CI 断言 :: 步骤缺失或本次 test-run 无输出 → 无法判定"
-  record "G6-CI-assert" 76 "步骤缺失或 RUNLOG 为空 → 无法判定"
-fi
-say "G6b-失败关键字（只扫本次 test-run 输出）"
+# ---- G5：原样执行 ci.yml 步骤「No-artifact scenarios」（stdin=/dev/null 修 pty 挂起）----
+# QEMU 的 `-nographic`（mon:stdio）在 stdin 为 pty 而进程组非终端前台组时，tcsetattr 触发
+# SIGTTOU 被挂起；`</dev/null` 下正常。run_step 已固定 </dev/null 与 PYTHONDONTWRITEBYTECODE。
+run_step "G5-noartifact" "ci.yml 步骤原文：5 个无产物场景（qemu-4vm/smoke/image-reject/stage2-fault/nested-el2-fault）" \
+  "No-artifact scenarios (make test SCENARIO=...)" 76 "$RUNLOG"
+say "G5b-失败关键字（只扫本次无产物场景输出）"
 grep -cnE "panic|unexpected sync trap|abort|guest fault|all VMs halted" "$RUNLOG" 2>/dev/null \
   | sed 's/^/命中行数: /' | tee -a "$LOG"
 
-# ---- G5b：稳定性复跑（每次单独落盘，计数不再跨次累计）----
-say "G5b-test-run 稳定性复跑 3 次（逐次独立判定）"
-for i in 1 2 3; do
-  g5b=$TMP/test-run-$i.log
-  timeout 30s make test-run </dev/null >"$g5b" 2>&1
-  rc=$?
-  cat "$g5b" >>"$LOG"
-  printf 'G5b#%s exit=%s TEST_PASS=%s\n' "$i" "$rc" "$(grep -c '^\[Murus\] TEST PASS' "$g5b")" | tee -a "$LOG"
-done
+# ---- G6：原样执行 ci.yml 步骤「Host gates (make check)」----
+run_step "G6-make-check" "ci.yml 步骤原文：make check（fmt/clippy/单测/check-rename/traceability/fp-audit/unsafe/deny/geiger/reuse）" \
+  "Host gates (make check)" 76
 
-# ---- G7：clippy 两向。G7a 用 CI 原参数（无 --release）；G7a-r 沿用旧参数供跨轮比较 ----
-run "G7a-clippy-cross" "ci.yml: Clippy (cross, aarch64) 原参数" \
-  cargo clippy --target aarch64-unknown-none --workspace --lib --bins -- -D warnings
-run "G7a-r-clippy-release" "本机补充：v1 沿用的 --release 交叉口径（CI 无此项）" \
-  cargo clippy --release --target aarch64-unknown-none --workspace --lib --bins -- -D warnings
-run "G7b-clippy-host" "ci.yml: Clippy (host, hv-core all-targets)" \
+# ---- G7：clippy（与 Makefile/CI 的 -p 子集一致；config-tool 为 host-only）----
+run "G7a-clippy-cross" "Makefile/CI: cross clippy（hv-core/platform-qemu-virt/guest-stub/smmu-shim）" \
+  cargo clippy --target aarch64-unknown-none -p murus-hv-core -p murus-platform-qemu-virt -p murus-guest-stub -p murus-smmu-shim --lib --bins -- -D warnings
+run "G7b-clippy-host" "Makefile/CI: host clippy（hv-core all-targets）" \
   cargo clippy -p murus-hv-core --all-targets -- -D warnings
+run "G7c-clippy-config" "Makefile/CI: host clippy（config-tool all-targets）" \
+  cargo clippy -p murus-config --all-targets -- -D warnings
 
 # ---- G8：geiger 表值。G8 = CI 口径（逐 crate manifest、不带 -a）；G8b = 往轮口径 ----
 say "G8-geiger 表值（判据取表格 x/y，不取 rc；rc=1 常属 benign「never scanned」warnings）"
 export PATH="$HOME/.cargo/bin:$PATH"
 if command -v cargo-geiger >/dev/null; then
-  for c in hv-core platform-qemu-virt guest-stub; do
+  for c in hv-core platform-qemu-virt guest-stub smmu-shim; do
     say "G8-geiger[$c] :: CI 口径（无 -a，见 ci.yml 步骤 Unsafe audit）"
     RUSTUP_TOOLCHAIN=1.99.1 CARGO_BUILD_TARGET=aarch64-unknown-none timeout 600 cargo geiger \
       --manifest-path "$REPO/crates/$c/Cargo.toml" >>"$LOG" 2>&1
@@ -275,23 +283,21 @@ else
   record "G9b-reuse" "$rc" "干净树 + 版本同源（action v$local_reuse_major）"
 fi
 
-# ---- G10：故障注入回归（ci.yml 原文；本机无 gdb 则无法判定）----
-say "G10-test-inject :: ci.yml 步骤「Fault-injection regression」原文"
+# ---- G10：故障注入回归（CI 已删除 test-inject 步骤；改跑 ci.yml 场景清单里的 gdb 注入场景）----
+say "G10-image-reload-reject :: 本机补充：qemu-4vm-image-reload-reject（gdb 注入 + reset_vm 校验）"
 if command -v gdb-multiarch >/dev/null; then
-  inj_file=$(step_file "Fault-injection regression (make test-inject)")
-  if [ -n "$inj_file" ] && [ "$inj_file" != "-" ]; then
-    sed "s#/tmp/test-inject.log#$INJLOG#g" "$STEPS/$inj_file" >"$TMP/g10-inject.sh"
-    (cd "$REPO" && bash "$TMP/g10-inject.sh") >>"$LOG" 2>&1
+  if [ -f "$WS/tarball/artifacts/guest1-linux.img" ] && [ -f "$WS/tarball/artifacts/primacy-stub.img" ] && [ -f "$REPO/target/murus-images/smmu-shim.mimg" ]; then
+    (cd "$REPO" && env PYTHONDONTWRITEBYTECODE=1 timeout 300 make test SCENARIO=qemu-4vm-image-reload-reject </dev/null) >>"$LOG" 2>&1
     rc=$?
-    printf '[G10-test-inject] exit=%s（0=注入后 TEST FAIL 且 QEMU rc=4 断言过）\n' "$rc" | tee -a "$LOG"
-    record "G10-test-inject" "$rc" "ci.yml 步骤原文"
+    printf '[G10-image-reload-reject] exit=%s\n' "$rc" | tee -a "$LOG"
+    record "G10-image-reload-reject" "$rc" "本机补充：ci.yml qemu-guest-scenarios 清单内的 gdb 注入场景"
   else
-    say "G10：ci.yml 中找不到该步骤"
-    record "G10-test-inject" 76 "ci.yml 步骤缺失 → 无法判定"
+    say "G10：缺 guest 产物或 shim 镜像 → 无法判定"
+    record "G10-image-reload-reject" 75 "缺 guest 产物 → 无法判定"
   fi
 else
   say "G10：本机无 gdb-multiarch → 无法判定（不得记通过）"
-  record "G10-test-inject" 75 "无 gdb-multiarch → 无法判定"
+  record "G10-image-reload-reject" 75 "无 gdb-multiarch → 无法判定"
 fi
 
 # ---- G11：F4 两道硬门（ci.yml 原文；禁写字节码缓存，保护只读纪律）----
@@ -304,17 +310,44 @@ run_ci_step() { # run_ci_step <标签> <ci 步骤名> [env 赋值...]
     return 0
   fi
   say "$label :: 原样执行 ci.yml 步骤「$name」"
-  (cd "$REPO" && env "$@" RUSTUP_TOOLCHAIN=1.99.1 PYTHONDONTWRITEBYTECODE=1 bash "$STEPS/$f") >>"$LOG" 2>&1
+  (cd "$REPO" && env "$@" RUSTUP_TOOLCHAIN=1.99.1 PYTHONDONTWRITEBYTECODE=1 bash -eo pipefail "$STEPS/$f") >>"$LOG" 2>&1
   local rc=$?
   printf '[%s] exit=%s\n' "$label" "$rc" | tee -a "$LOG"
   record "$label" "$rc" "ci.yml 步骤原文"
 }
-run_ci_step "G11a-geiger-json" "Unsafe hard gate (guest-stub forbids unsafe)" \
+run_ci_step "G11a-geiger-json" "Unsafe hard gate (guest-stub and smmu-shim forbid unsafe)" \
   CARGO_BUILD_TARGET=aarch64-unknown-none
 run_ci_step "G11b-unsafe-inventory" "Unsafe inventory set-equality (F4)"
 
-# ---- G12：fmt（CI 没有这一步，仅作补充记录；不参与 CI 同源判定）----
-run "G12-fmt-check" "本机补充项：CI 无 cargo fmt --check 步骤" cargo fmt --all -- --check
+# ---- G12：fmt（CI 间接经 make check 执行；本机单独记录）----
+run "G12-fmt-check" "Makefile/CI make check 内的 cargo fmt --check" cargo fmt --all -- --check
+
+# ---- G13：有 guest 产物时原样执行 qemu-guest-scenarios 的两段场景清单 ----
+say "G13-guest-scenarios :: ci.yml qemu-guest-scenarios 的两段场景清单（需 tarball/artifacts）"
+if [ -f "$WS/tarball/artifacts/guest1-linux.img" ] && [ -f "$WS/tarball/artifacts/service-linux.img" ] && [ -f "$WS/tarball/artifacts/guest2-linux.img" ]; then
+  g13_rc=0
+  for stepname in "Four-VM guest scenarios (make test SCENARIO=...)" \
+                  "Console scenarios, default and non-default escape"; do
+    f=$(step_file "$stepname")
+    if [ -z "$f" ] || [ "$f" = "-" ]; then
+      say "G13 :: ci.yml 中找不到可执行的步骤「$stepname」→ 无法判定（rc 记 76）"
+      record "G13-guest-scenarios" 76 "ci.yml 步骤缺失 → 无法判定"
+      g13_rc=76
+      continue
+    fi
+    say "G13 :: 原样执行 ci.yml 步骤「$stepname」（$STEPS/$f）"
+    g13log=$TMP/g13-$(printf '%s' "$f" | cut -d- -f1).log
+    (cd "$REPO" && env PYTHONDONTWRITEBYTECODE=1 bash -eo pipefail "$STEPS/$f" </dev/null >"$g13log" 2>&1)
+    rc=$?
+    cat "$g13log" >>"$LOG"
+    printf '[G13 %s] exit=%s\n' "$stepname" "$rc" | tee -a "$LOG"
+    [ "$rc" -eq 0 ] || g13_rc=$rc
+  done
+  record "G13-guest-scenarios" "$g13_rc" "ci.yml 步骤原文：15 个四 VM 场景 + 4 个 console 场景"
+else
+  say "G13：tarball/artifacts 缺角色镜像 → 无法判定"
+  record "G13-guest-scenarios" 75 "缺 guest 产物 → 无法判定"
+fi
 
 # ---- G99：只读自检（评审纪律：murus 跟踪文件 0 改动）----
 say "G99-只读自检"
