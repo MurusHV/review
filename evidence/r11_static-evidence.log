@@ -1,0 +1,399 @@
+# 第十一轮 Phase 1 静态证据（murus @ 1cafb61）
+# 时间：2027-01-02 09:17:55 CST
+
+## A. FP helper 开关 × 多 vCPU TDM 的结构性交集
+--- fp.rs enabled / 模块注释
+  //! Guest FP/SIMD state helper.
+  //!
+  //! EL2 never executes FP/SIMD instructions (`tools/fp-audit.sh`). On a vCPU
+  //! switch the hypervisor ERETs to a tiny EL1 helper that saves the outgoing
+  //! state and restores the incoming state, then returns through HVC #5; EL2
+  //! switches stage-2 and enters the guest. Static one-vCPU-per-pCPU SMMU
+  //! configs keep the direct-FP path, where no per-vCPU multiplexing occurs.
+  /// Returns whether the EL1 FP helper is used for this configuration.
+  pub(crate) fn enabled(has_smmu: bool) -> bool {
+      !has_smmu
+  }
+--- boot.rs 映射与进入处的门控
+          // Map the EL1 FP helper code and this VM's state/scratch
+          // pages. The helper executes entirely at EL1; EL2 only ERETs into it
+          // and never contains FP/SIMD instructions. SMMU/static configs keep
+          // the direct-FP path because they do not multiplex vCPUs.
+          if arch::fp::enabled(config.smmu.is_some()) {
+  /// Enters `id`/`vcpu`, using the EL1 FP helper when the outgoing FP state is
+  /// not the incoming vCPU's state.
+  ///
+  /// # Safety
+  /// Must be called from a trap or boot path with valid `HV`, and the timer must
+  /// already be armed.
+  unsafe fn enter_selected(core: usize, id: VmId, vcpu: u8) -> ! {
+      let p = unsafe { platform() };
+      if arch::fp::enabled(p.config().smmu.is_some()) {
+          let target = (id.index(), vcpu);
+--- config.rs 多 vCPU 强制 TDM / 安全 VM 禁入 TDM
+              if vm.safety {
+                  return Err(err(ErrorCode::TdmSafety, s));
+              }
+              if vm.pcpu != t.pcpu {
+                  return Err(err(ErrorCode::TdmBinding, s));
+              }
+      // Binding rules: every VM with vcpus>1 must be fully TDM-scheduled; a VM
+      // with no TDM slots owns its pCPU exclusively.
+      for (vi, vm) in vms.iter().enumerate() {
+          let all = (1u32 << vm.vcpus) - 1;
+          let sched = (scheduled >> (vi as u32 * 4)) & 0xF;
+          if vm.vcpus > 1 && sched != all {
+              return Err(err(ErrorCode::TdmBinding, vi));
+          }
+      if config.pcie.is_some() != config.smmu.is_some()
+          || config.smmu.is_some() != config.shim.is_some()
+      {
+          return Err(err(ErrorCode::Smmu, 0));
+      }
+--- 12 份配置矩阵见 r11_config-fp-matrix.log（冲突 3 份：full / smmu-pcie / smmu-audit-reject）
+
+## B. FP 上下文无功能测试 + AOU-029 证据声明
+--- 在 tools/ guests/ 中搜索 FP/SIMD 状态测试关键词（q0..q31 / fpcr / fpsr / v-reg / fp test）
+(命中行数: 0)
+--- test-tdm.py 的断言面（模式与断言）
+  9:  tdm        collect periodic [tdm-measure] samples for guest2 vCPU0/vCPU1.
+  14:are used in the output, diagnostics or assertions.
+  43:        tl.wait_for(
+  48:                "[guest2] smp: Brought up 1 node, 2 CPUs",
+  58:                "unexpected EL2 exception",
+  69:    budget = "crates/platform-qemu-virt/config/qemu-4vm-tdm-budget.toml"
+  70:    kernel = tl.build_config(budget, [])
+  74:        r"\[tdm-measure\] core=\d+ vm=3 vcpu=(\d+) budget_us=1000 actual_us=(\d+)"
+  76:    counts = {0: 0, 1: 0}
+  80:        while time.monotonic() < deadline and min(counts.values()) < 20:
+  84:            counts = {0: 0, 1: 0}
+  86:                counts[int(match.group(1))] += 1
+  89:                    f"{name}/tdm: waiting, samples vcpu0={counts[0]} vcpu1={counts[1]}",
+  94:        if min(counts.values()) < 20:
+  96:            print(f"{name}/tdm: insufficient samples {counts}", file=sys.stderr)
+  101:        f"{name}/tdm: collected PCPU-timed budget samples vcpu0={counts[0]} "
+  102:        f"vcpu1={counts[1]}",
+  113:        tl.wait_for(
+  115:            ["vms=4", "[Murus] TEST PASS"],
+  118:            forbidden=("TEST FAIL", "guest fault", "unexpected EL2 exception"),
+  123:            print(f"{name}/test-run: expected exit 0, got {rc}", file=sys.stderr)
+  127:    print(f"{name}/test-run: deterministic TEST PASS", flush=True)
+--- AOU-029 证据声明原文
+  **假设**：启用 TDM 且同一物理核复用多个 vCPU 时，hypervisor 通过 EL1 helper（`arch/fp.rs` + `fp_helper.bin`）保存/恢复 `q0–q31`、`FPCR`、`FPSR`；helper 以 EL1 权限在映射的 scratch/状态页上执行，EL2 只用 `HVC #5` 处理请求并返回，不包含任何 FP/SIMD 指令。M4 静态独占配置继续直接放行 FP（AOU-019），不启用 helper。`fp-audit` 仍为 0，`tools/test-m5.py` 的 TDM 测试覆盖 vCPU 切换。
+  
+  **为什么选择**：EL2 禁止 FP 是项目硬门禁；把 FP 保存/恢复下沉到 EL1 helper 能在不引入 EL2 FP 指令的前提下满足 M5 的 vCPU 分时复用，同时保持 M4 的静态 1:1 路径。helper 的代码/状态页由 host 构建期静态链接，不解析 guest 数据。
+  
+  **证据 ID**：`EVID-M5-FP`（`arch/fp.rs`、`fp_helper.bin`、`fp-audit` 0 命中、`make test-m5` PASS）。
+--- make test-m5 / tools/test-m5.py 是否存在
+  Makefile:test-m5 不存在
+  tools/test-m5.py 不存在
+
+## C. ID 寄存器：文档↔实现漂移 + emulate_id_read 位段
+--- sysregs.rs guest_id_aa64pfr0_el1 文档与实现
+  /// Returns the `ID_AA64PFR0_EL1` value a guest is allowed to observe.
+  ///
+  /// FP (bits 16..19), AdvSIMD (bits 20..23), and SVE (bits 32..35 in newer
+  /// revisions; masked here too) are cleared because the guest FP/SIMD policy
+  /// is deny-and-report-absent. Guest-visible ID fields must match the chosen
+  /// policy (no lying about implemented state).
+  ///
+  /// # Safety
+  /// Must be called at EL2 where `ID_AA64PFR0_EL1` is readable.
+  pub unsafe fn guest_id_aa64pfr0_el1() -> u64 {
+      // SAFETY: caller is at EL2.
+      unsafe { read_id_aa64pfr0_el1() }
+  }
+  
+  /// Returns the current physical CPU index from `MPIDR_EL1.Aff0`.
+--- HCR_EL2_INIT（TID3 位 18 未置位）
+  /// HCR_EL2 initial value: TGE=0, E2H=0; TID3 clear so Linux guests see the
+  /// architectural ID registers, including FP/SIMD, truthfully.
+  pub const HCR_EL2_INIT: u64 =
+      HCR_EL2_VM | HCR_EL2_FMO | HCR_EL2_IMO | HCR_EL2_AMO | HCR_EL2_RW | HCR_EL2_TSC;
+--- emulate_id_read 的 ESR 解码（文档称 PFR0 sanitized）
+  /// Emulates a trapped `MRS` of an ID register (TID3 trap): PFR0 is sanitized to
+  /// hide FP/SIMD, other trapped ID registers read as zero for now.
+  ///
+  /// # Safety
+  /// `ctx` must be the saved context of the current VM at EL2.
+  unsafe fn emulate_id_read(ctx: *mut GuestContext, esr: u64) -> bool {
+      unsafe {
+          let op1 = (esr >> 17) & 0x7;
+          let crn = (esr >> 13) & 0xF;
+          let crm = (esr >> 9) & 0xF;
+          let op2 = (esr >> 5) & 0x7;
+          let rt = (esr & 0x1F) as usize;
+          let value = if op1 == 0 && crn == 0 && crm == 4 && op2 == 0 {
+              arch::sysregs::guest_id_aa64pfr0_el1()
+          } else {
+              0
+          };
+          if rt < 31 {
+              (*ctx).x[rt] = value;
+          }
+          (*ctx).pc = (*ctx).pc.wrapping_add(4);
+          true
+      }
+  }
+  
+  /// Emulates a trapped guest write to `ICC_SGI1R_EL1` / `ICC_ASGI1R_EL1` /
+  /// `ICC_SGI0R_EL1` by queueing same-VM SGI delivery per target vCPU. This is
+--- 对照：emulate_gic_sgi 的正确 ISS 位段
+  2:1914-    let op0 = (esr >> 20) & 0x3;
+  3:1915-    let op1 = (esr >> 14) & 0x7;
+  4:1916-    let crn = (esr >> 10) & 0xF;
+  5:1917-    let crm = (esr >> 1) & 0xF;
+  6:1918-    let op2 = (esr >> 17) & 0x7;
+  11:1923-    let rt = ((esr >> 5) & 0x1F) as usize;
+  20:1932-    let intid = ((value >> 24) & 0xF) as u32;
+  21:1933-    let irm = (value >> 40) & 1 != 0;
+  22:1934-    let target_list = (value & 0xFFFF) as u32;
+  23:1935-    let aff1 = (value >> 16) & 0xFF;
+
+## D. ICH_HCR_EL2 bit7 注释与配置
+  /// Enables the GICv3 virtual CPU interface on the current core.
+  ///
+  /// Programs `ICH_VMCR_EL2` (Group 1 enabled, priority mask 0xFF) and
+  /// `ICH_HCR_EL2` (`En`, and Group 1 deactivation maintenance so guest EOIs
+  /// raise the maintenance PPI).
+  ///
+  /// # Safety
+  /// Must be called at EL2 after `ICC_SRE_EL2.Enable` is set and before entering
+  /// a guest that uses virtual interrupts.
+  ///
+  /// # Examples
+  ///
+  /// No runnable example (AArch64 inline assembly, host-incompatible); exercised
+  /// by `make test-run` under QEMU.
+  pub unsafe fn configure_vgic() {
+      let vmcr: u64 = crate::vm::VGIC_DEFAULT_VMCR;
+      let hcr: u64 = 1u64 | (1u64 << 7);
+      unsafe {
+          core::arch::asm!(
+              "msr ich_vmcr_el2, {vmcr}",
+              "msr ich_hcr_el2, {hcr}",
+              vmcr = in(reg) vmcr,
+              hcr = in(reg) hcr,
+          );
+      }
+  }
+--- VGIC_DEFAULT_VMCR（VENG1 = bit1 置位）
+  /// and virtual Group 1 enable (bit 1). Kept in sync with
+  /// `arch::sysregs::configure_vgic`.
+  pub const VGIC_DEFAULT_VMCR: u64 = (0xFFu64 << 24) | (1u64 << 1);
+  
+--- vgic_handle_maintenance 不清 VGrp1D（不写 ICH_HCR_EL2 / VENG1）
+  pub unsafe fn vgic_handle_maintenance() {
+      // Reading the syndromes acknowledges the maintenance source. Completed
+      // LRs (State=Invalid, EOI=1) keep EOI maintenance asserted until the
+      // hypervisor clears them, so clear those slots.
+      let _ = mrs!("ich_misr_el2");
+      let _ = mrs!("ich_eisr_el2");
+      let vtr: u64 = mrs!("ich_vtr_el2");
+      let num_lrs = ((vtr & 0x1F) as usize) + 1;
+      for i in 0..num_lrs {
+          let lr = match i {
+              0 => mrs!("ich_lr0_el2"),
+              1 => mrs!("ich_lr1_el2"),
+              2 => mrs!("ich_lr2_el2"),
+              3 => mrs!("ich_lr3_el2"),
+              _ => break,
+          };
+          if (lr >> 62) == 0 && (lr & (1u64 << 41)) != 0 {
+              match i {
+                  0 => msr!("ich_lr0_el2", 0u64),
+                  1 => msr!("ich_lr1_el2", 0u64),
+                  2 => msr!("ich_lr2_el2", 0u64),
+                  3 => msr!("ich_lr3_el2", 0u64),
+                  _ => break,
+              }
+          }
+      }
+  }
+  
+  /// Returns the `ICH_MISR_EL2` maintenance syndrome (for diagnostics/tests).
+  ///
+  /// # Safety
+--- guest 写 ICC_IGRPEN1_EL1 的路径（是否被 trap/模拟）
+  crates/hv-core/src/boot.rs:3674:        // switching. The ICH_VMCR/AP/LR registers are per physical core, so
+  crates/hv-core/src/arch/sysregs.rs:369:/// Programs `ICH_VMCR_EL2` (Group 1 enabled, priority mask 0xFF) and
+
+## E. image header 偏移字段：第二真值
+--- image.rs 头文档与 offsets()
+  //! | 4 | 2 | version | `1` |
+  //! | 6 | 2 | kind | `2` = bare-metal EL1 image, `3` = Linux `Image` |
+  //! | 8 | 4 | flags | reserved, must be 0 |
+  //! | 12 | 4 | header_size | `64` |
+  //! | 16 | 4 | payload_size | payload length in bytes |
+  //! | 20 | 4 | payload_align | required load alignment (4096) |
+  //! | 24 | 4 | max_size | maximum payload size (64 MiB) |
+  //! | 28 | 4 | crc32 | IEEE CRC-32 of the payload |
+  //! | 32 | 8 | load_offset | offset of payload from the partition base |
+  //! | 40 | 8 | entry_offset | entry point offset from the partition base |
+  //! | 48 | 16 | reserved | must be zero |
+  //!
+  //! The 64-byte header is internal to the build tool and the hypervisor; guest
+  //! code is never aware of it.
+  //!
+  
+  /// Returns `(load_offset, entry_offset)` from a validated image header.
+  ///
+  /// # Examples
+  ///
+  /// No runnable example: offsets are read by the boot loader after
+  /// [`validate`] and covered by the host unit tests.
+  pub fn offsets(image: &[u8]) -> (u64, u64) {
+      (le64(image, 32), le64(image, 40))
+  }
+  
+--- build.rs wrap_image 写 0/0（stub 与 shim 共用）
+  fn wrap_image(raw: &Path, out: &Path) {
+      let payload = fs::read(raw).expect("failed to read raw EL1 payload");
+      let mut bytes = vec![0u8; murus_hv_core::image::IMAGE_HEADER_SIZE as usize + payload.len()];
+      murus_hv_core::image::write_header(
+          &mut bytes,
+          murus_hv_core::image::IMAGE_KIND_BAREMETAL,
+          payload.len() as u32,
+          0,
+          0,
+          murus_hv_core::image::crc32(&payload),
+      );
+      bytes[murus_hv_core::image::IMAGE_HEADER_SIZE as usize..].copy_from_slice(&payload);
+      fs::write(out, bytes).expect("failed to write wrapped EL1 image");
+  }
+  
+  /// Generates the embedded configuration from the selected config.
+  fn generate_config(manifest_dir: &str, config: &Path) {
+--- 配置 [shim] load_offset/entry_offset（qemu-4vm-smmu-pcie.toml）
+  176:[shim]
+  177-vm = "service"
+  178-image = "smmu-shim.mimg"
+  179-staging_base = 0x4c000000
+  180-staging_max_len = 0x02000000
+  181-entry_offset = 0x08000000
+  182-load_offset = 0x08000000
+--- boot.rs validate/load 只用配置 load_offset（不使用 header offsets()）
+  (boot.rs 中 offsets() 调用数: 0)
+  913:            vm_cfg.load_offset,
+  939:            vm_cfg.load_offset,
+  960:            shim.load_offset,
+  979:            shim.load_offset,
+--- offsets() 全仓调用者（除定义）
+  (计数: 0)
+
+## F. 注释漂移与死代码/无消费者
+--- gic.rs 注释写 SGI 0，常量与代码为 15
+  
+  /// SGI used by the QEMU physical-FIQ fixture to inject a lower-EL FIQ.
+  pub const FIQ_FIXTURE_SGI: u32 = 15;
+  
+      write_mmio32(
+          gicr + GICR_ISENABLER0,
+          read_mmio32(gicr + GICR_ISENABLER0) | (1 << 26) | (1 << 25) | (1 << FIQ_FIXTURE_SGI),
+      );
+      // SGI 0 is a Group 0 interrupt (GICR_IGROUPR0 bit 0 clear) with priority
+      // 0xA0 so the QEMU FIQ fixture reaches EL2 as a physical FIQ.
+      write_mmio32(
+          gicr + GICR_IGROUPR0,
+          read_mmio32(gicr + GICR_IGROUPR0) & !(1 << FIQ_FIXTURE_SGI),
+      );
+--- el2_phys_eoi 定义与调用者
+  crates/hv-core/src/arch/sysregs.rs:514:pub unsafe fn el2_phys_eoi(intid: u64) {
+  (引用数: 1)
+--- Cargo.toml guest-stub/config-tool 注释
+  #   platform-qemu-virt the QEMU virt platform: memory-layout constants, pl011,
+  #                      GICv3, EL2 physical timer; produces the final image
+  #   guest-stub         the embedded EL1 bare-metal stub (standalone ELF,
+  #                      position-independent, embedded via `include_bytes!`)
+  #   config-tool        host build tool: TOML config parser/validator, image
+  #                      wrapper, generated const config + embedded images
+  #
+--- include_bytes! 全仓
+  crates/hv-core/src/arch/fp.rs:32:static FP_HELPER_PAGE: Page = Page(*include_bytes!("../fp_helper.bin"));
+--- boot_group 在运行时（boot.rs/platform）的消费者
+  (boot.rs+platform 引用数: 0)
+--- should_exit 用 rounds，打印标签为 switches
+      pub fn should_exit(&self) -> bool {
+          self.rounds >= TEST_SWITCHES
+      }
+              // until every active core reaches the threshold; the last one
+              // prints the verdict, and every core's count is exactly the target.
+              TEST_DONE.fetch_or(1u32 << core, Ordering::SeqCst);
+              let active = TEST_ACTIVE.load(Ordering::SeqCst);
+              while (TEST_DONE.load(Ordering::SeqCst) & active) != active {
+                  core::hint::spin_loop();
+              }
+              log_lock();
+              p.puts("[Murus] TEST PASS (switches = ");
+              put_dec(p, sched.rounds());
+              p.puts(")\n");
+              log_unlock();
+              p.exit(0);
+          }
+  
+          // Reload the EL2 timer as the last step before ERET. For a TDM slot
+          // use its configured budget; otherwise keep the 1 ms quantum.
+--- fixtures README 是否列 staging_overlap_*
+  命中数: 0
+
+## G. 验收映射数据（M1–M5）
+--- 负向 fixtures（INVALID 表条目数 / 目录 .toml 数）
+  INVALID 条目: 20
+  fixtures .toml 文件: 22
+  正例: crates/config-tool/tests/fixtures/valid_four_vm.toml
+  正例: crates/config-tool/tests/fixtures/valid_three_vm.toml
+--- 配置哈希打印于启动日志
+  1039:    platform.puts("\" hash=");
+  2700:        p.puts(" table_hash=");
+  2708:        p.puts(" table_hash=");
+--- qemu-4vm.toml 的 3-VM/4-VM 正例在 fixtures
+  108:    assert_eq!(loaded.config.vms.len(), 3);
+  136:    assert_eq!(loaded.config.vms.len(), 4);
+--- 场景脚本断言面（行数/模式）
+  test-smmu.py                       330 行
+  test-virtio.py                     63 行
+  test-service-fault-isolation.py    108 行
+  test-ipc.py                        132 行
+  test-irq.py                        238 行
+  test-tdm.py                        150 行
+  test-vm-restart.py                 517 行
+  test-image-reload.py               301 行
+  test-staging-hidden.py             186 行
+  test-nested-el2-fault.py           86 行
+  test-stage2-fault.py               116 行
+--- test-smmu.py 五步/负例断言关键词
+  75:        (pair for pair in enumerate(vms) if pair[1].get("name") == "service"),
+  168:                    "[smmu] audit failed: refusing to lock; service VM Linux not entered",
+  172:                forbidden=("[smmu] audit ok", "[smmu] lock ok", "[service] linux booted"),
+  178:                    "[smmu] audit ok",
+  179:                    "[smmu] lock ok",
+  180:                    "[smmu] lock probe fault",
+  181:                    "[smmu] shim->linux switch",
+  231:            "[smmu] audit failed: refusing to lock; service VM Linux not entered",
+  238:        forbid("[smmu] audit ok", "audit success")
+  239:        forbid("[smmu] lock ok", "lock success")
+  240:        forbid("[smmu] lock probe fault", "post-lock probe")
+  241:        forbid("[smmu] shim->linux switch", "Linux switch")
+  256:            "[smmu] enumerate channels: mmio=checked alias=N/A qemu-single-window "
+  258:            "enumerate channels",
+  261:            f"[smmu] audit ok entries={expect['entries']} "
+  267:        require(f"[smmu] lock ok vm={expect['service_index']}", "lock")
+  272:            f"[smmu] lock probe fault vm{expect['service_index']} write=1",
+  275:        require(f"far={expect['far']:#x}", "probe target SMMU CR0")
+  278:            f"[smmu] shim->linux switch vm{expect['service_index']} "
+  282:        order("[smmu] audit ok", "[smmu] lock ok")
+  283:        order("[smmu] lock ok", "[smmu] lock probe fault")
+  284:        order("[smmu] lock probe fault", "[smmu] shim->linux switch")
+  285:        order("[smmu] shim->linux switch", "[service] linux booted")
+  291:            "[smmu] audit ok",
+--- platform-trait-freeze 版本
+  3:# Platform trait 冻结记录（platform-trait-1.3.0）
+  5:**冻结版本**：`platform-trait-1.3.0`（Phase 1 末首次冻结 1.0.0，2026-12-20；2026-12-21 追加交互 console 能力；2026-12-26 追加 console 输出丢弃计数查询；2026-12-27 追加外部单 VM 重启平台事件通道与 VM 状态发布）。依据 ADR-002：platform crate 只通过 hv-core 公开的最小 trait 集与配置类型交互，不得反向依赖核心内部类型。
+  78:不兼容变更必须提升主版本（`platform-trait-2.0.0`）并在 ADR/CHANGELOG 记录。
+  92:- `platform-trait-1.0.0`（2026-12-20）：Phase 1 首次冻结；包含 M2 SMP/vGIC、M3 virtio/DTB、M4 `El2Irq::Spi` 与物理 SPI 转发握手（`gic_enable_spi`/`gic_disable_spi`）、M5 TDM 计时接口。
+  93:- `platform-trait-1.1.0`（2026-12-21）：追加 `console_read`/`console_write`/`set_log_paused`/`set_console_focus` 四个带默认实现的交互 console 方法；不改变既有方法/枚举语义，见 ADR-015。
+--- architecture-freeze FP 已知偏差原句
+  42:- **FP/SIMD**：guest 直通；M4 静态 1:1 绑定直接放行（AOU-019），M5 TDM vCPU 分时由 EL1 helper 保存/恢复 `q0–q31`/`FPCR`/`FPSR`（AOU-029）。`fp-audit` 仍要求 EL2 自身 0 条 FP/SIMD 指令。
+--- phase2-preflight FP 行
+  
+  - [x] FP/SIMD 上下文：M4 静态 1:1 直接放行（AOU-019），M5 TDM 通过 EL1 helper 保存/恢复（AOU-029）；`fp-audit` 保持 0。

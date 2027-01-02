@@ -1,0 +1,81 @@
+# 第十一轮 M1–M5 场景复跑（murus @ 1cafb61，QEMU QEMU emulator version 11.1.3）
+# 方式：make test SCENARIO=<name>；时间 2027-01-02 09:18:05 CST
+# 每条 180s timeout；完整输出保留于各场景 target 日志
+
+RC=0 elapsed=1s :: make test SCENARIO=qemu-4vm
+    qemu-4vm: condition met in 0.3s
+    qemu-4vm: 4-VM banner, 12-switch deterministic TEST PASS
+    RESULT: PASS (scenario=qemu-4vm)
+RC=0 elapsed=0s :: make test SCENARIO=qemu-4vm-smoke
+    qemu-4vm-smoke: condition met in 0.3s
+    qemu-4vm-smoke: 4-VM banner, 12-switch deterministic TEST PASS
+    RESULT: PASS (scenario=qemu-4vm-smoke)
+RC=0 elapsed=3s :: make test SCENARIO=qemu-4vm-image-reject
+    qemu-4vm-image-reject/recovery: condition met in 0.3s
+    qemu-4vm-image-reject: all eight image defects rejected; restored boot passes
+    RESULT: PASS (scenario=qemu-4vm-image-reject)
+RC=0 elapsed=1s :: make test SCENARIO=qemu-4vm-stage2-fault
+    qemu-4vm-stage2-fault: injecting at guest_loop=0x500001c0
+    qemu-4vm-stage2-fault: injector fault surfaced as guest fault + TEST FAIL
+    RESULT: PASS (scenario=qemu-4vm-stage2-fault)
+RC=0 elapsed=1s :: make test SCENARIO=qemu-4vm-nested-el2-fault
+    qemu-4vm-nested-el2-fault: injecting at vgic_handle_maintenance=0x40086790
+    qemu-4vm-nested-el2-fault: maintenance-path fault surfaced as nested EL2 exception
+    RESULT: PASS (scenario=qemu-4vm-nested-el2-fault)
+RC=0 elapsed=11s :: make test SCENARIO=qemu-4vm-ipc
+    qemu-4vm-ipc: condition met in 9.3s
+    qemu-4vm-ipc: 6 static channels paired; primacy stub + service/guest1/guest2 alive; every doorbell delivered exactly once under guest2 2-vCPU TDM
+    RESULT: PASS (scenario=qemu-4vm-ipc)
+RC=0 elapsed=8s :: make test SCENARIO=qemu-4vm-virtio
+    qemu-4vm-virtio: condition met in 7.3s
+    qemu-4vm-virtio: generic guest labels; net/vsock PASS; no guest fault
+    RESULT: PASS (scenario=qemu-4vm-virtio)
+RC=0 elapsed=5s :: make test SCENARIO=qemu-4vm-irq
+    qemu-4vm-irq: condition met in 5.0s
+    qemu-4vm-irq: vGIC priority/preempt/EOI PASS; SPI routing PASS; HVC #6 negatives and bidirectional SGI PASS
+    RESULT: PASS (scenario=qemu-4vm-irq)
+RC=0 elapsed=11s :: make test SCENARIO=qemu-4vm-service-fault-isolation
+    qemu-4vm-service-fault-isolation: post-halt isolation evidence: condition met in 2.8s
+    qemu-4vm-service-fault-isolation: service halt observed, guest1 survived, unauthorized write denied
+    RESULT: PASS (scenario=qemu-4vm-service-fault-isolation)
+RC=0 elapsed=8s :: make test SCENARIO=qemu-4vm-smmu-pcie
+    [primacy] stub alive uptime=5s
+    
+    RESULT: PASS (scenario=qemu-4vm-smmu-pcie)
+RC=0 elapsed=2s :: make test SCENARIO=qemu-4vm-smmu-audit-reject
+    [Murus] config name="smmu-audit" hash=0x8c1ac6cc2ec89226 vms=4 smp=1
+    
+    RESULT: PASS (scenario=qemu-4vm-smmu-audit-reject)
+RC=0 elapsed=15s :: make test SCENARIO=qemu-4vm-tdm
+    qemu-4vm-tdm/test-run: condition met in 2.3s
+    qemu-4vm-tdm/test-run: deterministic TEST PASS
+    RESULT: PASS (scenario=qemu-4vm-tdm)
+RC=0 elapsed=8s :: make test SCENARIO=qemu-4vm-tdm-smp
+    qemu-4vm-tdm-smp/boot: condition met in 7.3s
+    qemu-4vm-tdm-smp/boot: guest2 2 vCPU SMP and generic guest1 data path PASS
+    RESULT: PASS (scenario=qemu-4vm-tdm-smp)
+RC=0 elapsed=4s :: make test SCENARIO=qemu-4vm-tdm-budget
+        Finished `release` profile [optimized] target(s) in 0.62s
+    qemu-4vm-tdm-budget/tdm: collected PCPU-timed budget samples vcpu0=475 vcpu1=43
+    RESULT: PASS (scenario=qemu-4vm-tdm-budget)
+RC=0 elapsed=3s :: make test SCENARIO=qemu-4vm-tdm-deterministic
+    qemu-4vm-tdm-deterministic/test-run: condition met in 2.3s
+    qemu-4vm-tdm-deterministic/test-run: deterministic TEST PASS
+    RESULT: PASS (scenario=qemu-4vm-tdm-deterministic)
+RC=0 elapsed=9s :: make test SCENARIO=qemu-4vm-vm-fault-isolation
+    qemu-4vm-vm-fault-isolation: condition met in 0.0s
+    qemu-4vm-vm-fault-isolation: FIQ attributed to primacy; VM halted; other VMs kept booting and passed
+    RESULT: PASS (scenario=qemu-4vm-vm-fault-isolation)
+RC=0 elapsed=20s :: make test SCENARIO=qemu-4vm-vm-restart
+    qemu-4vm-vm-restart service SMMU owner rebuild: condition met in 1.8s
+    qemu-4vm-vm-restart: rejections rejected without state change; guest1 and SMMU-owner service restarted through the shared path; SMMU five-step replay proven
+    RESULT: PASS (scenario=qemu-4vm-vm-restart)
+RC=0 elapsed=17s :: make test SCENARIO=qemu-4vm-image-reload-reject
+    qemu-4vm-image-reload-reject restored guest1 boot: condition met in 3.0s
+    qemu-4vm-image-reload-reject: corrupt staging reload rejected with rebuild-failed; restored image reloaded through reset_vm
+    RESULT: PASS (scenario=qemu-4vm-image-reload-reject)
+RC=0 elapsed=2s :: make test SCENARIO=qemu-4vm-staging-hidden
+    qemu-4vm-staging-hidden: locked descriptors=2094 staging_overlap=0
+    qemu-4vm-staging-hidden: staging absent from every VM stage-2 mapping
+    RESULT: PASS (scenario=qemu-4vm-staging-hidden)
+ALL-DONE

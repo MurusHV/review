@@ -1,0 +1,97 @@
+# 第十一轮文档陈旧引用清查（murus @ 1cafb61）
+# 检查时间：2027-01-02 09:17:41 CST
+
+## 1. 当前真实入口（murus 仓库）
+  tools/test-m*.py      : 0 个
+  tools/test-*.py 清单  : tools/test-console.py tools/test-full.py tools/test-image-reject.py tools/test-image-reload.py tools/test-ipc.py tools/test-irq.py tools/test-nested-el2-fault.py tools/test-service-fault-isolation.py tools/test-single-uart.py tools/test-smmu.py tools/test-smoke.py tools/test-stage2-fault.py tools/test-staging-hidden.py tools/test-tdm.py tools/test-virtio.py tools/test-vm-fault-isolation.py tools/test-vm-restart.py 
+  config/m5*.toml       : 0 个
+  config/ 清单          : qemu-4vm-console.toml qemu-4vm-full.toml qemu-4vm-ipc.toml qemu-4vm-irq.toml qemu-4vm-service-fault-isolation.toml qemu-4vm-single-uart.toml qemu-4vm-smmu-audit-reject.toml qemu-4vm-smmu-pcie.toml qemu-4vm-tdm-budget.toml qemu-4vm-tdm.toml qemu-4vm.toml qemu-4vm-virtio.toml 
+  Makefile test-m* 目标 : 0 个
+  Makefile 目标清单     : python-check help build run test test debug check clean 
+  check-docs-commands.py 扫描范围:
+    7:`make ... SCENARIO=<name>` in README.md and CONTRIBUTING.md must reference one
+    28:        "README.md",
+    29:        "CONTRIBUTING.md",
+    30:        "doc/README.md",
+    31:        "doc/user/quickstart.md",
+    32:        "doc/user/scenarios.md",
+    33:        "doc/user/console.md",
+    34:        "doc/user/troubleshooting.md",
+
+## 2. 旧 token → 是否存在（murus）
+  tools/test-m5.py                                     不存在
+  tools/test-m4.py                                     不存在
+  tools/test-m3.py                                     不存在
+  crates/platform-qemu-virt/config/m5.toml             不存在
+  crates/platform-qemu-virt/config/m5-measure.toml     不存在
+  crates/platform-qemu-virt/config/m4.toml             不存在
+  crates/platform-qemu-virt/config/m3.toml             不存在
+  tools/test-console.py                                存在
+  Makefile:test-m5                                     不存在
+  Makefile:test-m4                                     不存在
+  Makefile:test-m3                                     不存在
+  Makefile:test-console                                不存在
+
+## 3. docs/murus-archive 命中（refactor-2026-12-22 历史交接包除外）
+audits/phase1-audit.md:12:| M1 配置/镜像/FP/UART/关机 | 完成 | `make test-run`、`make test-inject`（CI）、负向配置 fixtures、`make test-m3` 中使用同一配置链 | FP 上下文：M4 静态 1:1 配置采用 AOU-019 的直接放行；M5 TDM vCPU 分时由 EL1 helper 保存/恢复（AOU-029）。本机 gdb 环境限制见 M2 行。 |
+audits/phase1-audit.md:15:| M3 Linux guest + virtio + 服务 VM | 完成 | `make test-m3`、`test-m3-sa004`、musl BusyBox/服务 daemon/vsock-test 工件、host 生成 DTB | owner 寄存器页按 prompt 要求以只读映射，写全部触发 EL2 并用服务 mailbox 转发；feature/queue 语义与每队列视图由服务 VM 维护（ADR-004 偏差消除，AOU-020）。 |
+audits/phase1-audit.md:16:| M4 SMMU program-then-lock + host PCIe | 完成 | `make test-m4`（host blk/net/vsock 数据面）、`test-m4-sa003`、锁定 stage-2 STE、全量流表/寄存器审计、锁定后 SMMU MMIO fault | QEMU 11.1.3 smmuv3 模型为功能子集；Phase 2 真板需重新枚举别名/EL3/power/clock/reset 通道（已在 AOU/ADR 记录）。 |
+audits/phase1-audit.md:17:| M5 4-VM/TDM/测量/trait 冻结/跟踪矩阵 | 完成 | `make test-m5`（含 TDM 测量）、`tools/traceability.py`、`platform-trait-freeze.md`、`architecture-freeze.md`、`m5-tdm-report.md` | TDM 测量为 QEMU TCG 指示性数据，不代表真板时延；prompt 已允许。M5 夹具不继承 M4 SMMU/PCIe host 设备（独立验收；Phase 2 提供累积参考配置）。 |
+audits/phase1-audit.md:18:| Phase 1 收尾（handoff 2026-12-21） | 完成 | `make test-m4`/`test-m4-sa003`、`make test-console`、M3/M4/M5 回归、REUSE/unsafe/fp-audit 门禁 | 修复 shim timer 风暴、REUSE 内嵌 SPDX、交互 console（platform 1.1.0）、语义测试名与文档可读性；新增仓库 `main` 分支在首个发布时按 CONTRIBUTING 流程建立。 |
+audits/phase1-audit.md:21:| console 双 UART / 单 UART 目标形态（重构批次 4，2026-12-26） | 完成 | `make test SCENARIO=qemu-4vm-console`（默认与 `CONSOLE_ESCAPE=0x1d`）、`make test SCENARIO=qemu-4vm-single-uart`（默认与 `0x1d`）；`tools/test-console.py` 覆盖双 UART 语义、`p`、log-only、双前缀字面量、RX 丢弃、控制提示当前前缀/通用名、两 Linux VM 交互、无 tty 警告、Ctrl-C/作业控制与 QEMU monitor `quit` 冒烟；`tools/test-single-uart.py` 覆盖单通道带标签、焦点、log-only 与有界 TX 丢弃 | 双串口仅是测试夹具，单 UART 目标形态见 ADR-016；`platform-trait-1.2.0` 追加 `console_output_dropped`；escape 默认 Ctrl-A、可经配置/`CONSOLE_ESCAPE` 覆盖，非法值报错并列出范围；`nc` 连接且不再依赖额外串口转发工具；DTB 去掉 `keep_bootcon` 并断言每个 Linux VM 的 `Freeing unused kernel memory` 只出现一次。历史 `m3-console`/`make console` 行保留；本机仅 QEMU 11.1.3，10.2.1 由 CI 固定并待 CI 复跑（详见 `docs/murus-refactor/run/04-report.md`）。 |
+audits/phase1-audit.md:32:- 端到端：`test-run`、`test-ipc`、`test-m3`、`test-m3-sa004`、`test-m4`、`test-m4-sa003`、`test-m5` 均通过。
+audits/phase1-audit.md:48:- 历史证据链（`test-m4`/`make test-console`/`platform-trait-1.1.0` 等）保留原文，当前口径以 ADR-015 追加更正、ADR-016 与本节为准。
+design/aou-assumptions.md:215:**证据 ID**：`EVID-M3-FP-DIRECT`（M3：`tools/fp-audit.sh` 0 命中；Linux guest 正常运行；`make test-m3` PASS）
+design/aou-assumptions.md:225:**证据 ID**：`EVID-M3-VIRTIO-ATTR`（`virtio_stage2_attributes`）与 `EVID-SA004-1`（M3 `tools/test-m3.py sa004` 的 50 次 ping 压测 PASS）。
+design/aou-assumptions.md:235:**证据 ID**：`EVID-M3-BOOT`（M3：Linux 日志显示 GICv3 988 SPIs / 16 PPIs、`ttyAMA0`、rootfs 挂载；`tools/test-m3.py normal` PASS）。
+design/aou-assumptions.md:243:**为什么选择**：M3 目标是最小可验证的失败路径，避免把可恢复的重试状态机引入 TCB；`tools/test-m3.py sa004` 已覆盖服务 VM 经 guest1 显式 `vsock-test --halt` 握手停机后的 drop 日志与 guest 存活。
+design/aou-assumptions.md:257:**证据 ID**：`EVID-M4-SMMU-WINDOW`、`EVID-M4-SA003-1`、`EVID-M4-SA003-3`、`EVID-M4-S2-STE`（`tools/test-m4.py normal|sa003`；SID 0x8/0x10/0x18 STEs 为 S2；`[smmu] enumerate channels: ... alias=N/A ... secure_el3=N/A ... power_clock_reset=N/A`）。
+design/aou-assumptions.md:267:**证据 ID**：`EVID-M4-PCIE`（`tools/test-m4.py normal`：`pci-host-generic` 枚举 00:01.0/02.0/03.0、virtio-pci 绑定、host virtio-blk 出 `[vda]`）。
+design/aou-assumptions.md:269:**4-VM 重排复核（批次 2，2026-12-26）**：PCIe 平台坐标（ECAM/MMIO/IO/64-bit MMIO 与设备 RID 0x8/0x10/0x18）不变；`host_vm` 按 VM 名解析为 `service`（index 1/pCPU1），legacy INTx 路由为 SPI 35..38，service DTB 地址 `0x67ffe000`、`descriptor_base=0x65000000`、`uart_base=0x0a001000`/IRQ 33；service DT 仍不含 SMMU 节点/iommu-map。新证据命令为 `make test SCENARIO=qemu-4vm-smmu-pcie`（原 `tools/test-m4.py normal` 为历史记录）。
+design/aou-assumptions.md:287:**假设**：QEMU 11.1.3 无 `vhost-vsock-pci`，M4 用 `virtio-blk-pci`（host ext2 disk）、`virtio-net-pci`（socket netdev）与 `virtio-serial-pci`+Unix chardev 作为 host-facing PCIe 设备示例；guest 前端仍是 virtio-mmio 经服务 VM 转发。host PCIe 设备由 service Linux 枚举并绑定 virtio-pci；服务 VM 用户态 `murus-service` 使用 host ext2 块设备、socket netdev、Unix chardev（作为 vsock 宿主桥等价物）实现后端。`make test-m4` 验证 ADAS rootfs 挂载及 net/vsock 端到端；QEMU 11.1.3 无 `vhost-vsock-pci` 的限制保留。host PCIe DMA 使用 AOU-023 的 stage-2 STE 与固定 locked stage-2 root。
+design/aou-assumptions.md:291:**证据 ID**：`EVID-M4-HOST-DATA`（`make test-m4`：`[adas] net test: PASS`、`[adas] vsock test: PASS`、rootfs 挂载）、`EVID-M4-PCIE`（service Linux 枚举与 virtio-pci 绑定）、`EVID-M3-BOOT`（guest 内部后端回归仍通过）。
+design/aou-assumptions.md:306:**为什么成立**：M1 验证器保证 TDM 槽位合法、安全 vCPU 不在表中；M5 调度器按槽位选择 vCPU 并验证 vCPU1 经 PSCI CPU_ON 上线。**证据**：`m5.toml`、`config::validate`、`Scheduler::pick_next_live_slot`、`make test-m5`（boot/tdm/test-run）、`murus-archive/design/m5-tdm-report.md`。**失效后果**：超配预算或 vCPU 绑定错误会被验证器/测试拒绝；真板性能不受此假设保证。
+design/aou-assumptions.md:312:**为什么成立**：prompt-phase1 明确 TCG 下只记录实测值；M5 报告标注「占位 guest 测得」并给出环境。**证据**：`murus-archive/design/m5-tdm-report.md`、`tools/test-m5.py tdm`、`tdm_measure` 日志。**失效后果**：若把它作为实时性承诺会误导 Phase 2；Phase 2 必须在真板复测。
+design/aou-assumptions.md:319:**假设**：启用 TDM 且同一物理核复用多个 vCPU 时，hypervisor 通过 EL1 helper（`arch/fp.rs` + `fp_helper.bin`）保存/恢复 `q0–q31`、`FPCR`、`FPSR`；helper 以 EL1 权限在映射的 scratch/状态页上执行，EL2 只用 `HVC #5` 处理请求并返回，不包含任何 FP/SIMD 指令。M4 静态独占配置继续直接放行 FP（AOU-019），不启用 helper。`fp-audit` 仍为 0，`tools/test-m5.py` 的 TDM 测试覆盖 vCPU 切换。
+design/aou-assumptions.md:323:**证据 ID**：`EVID-M5-FP`（`arch/fp.rs`、`fp_helper.bin`、`fp-audit` 0 命中、`make test-m5` PASS）。
+design/architecture-decisions.md:286:  1. 固定参考配置 `crates/platform-qemu-virt/config/m5.toml`：仪表/ADAS/服务 VM 独占 pCPU0–2，Android Linux 替代 VM 的 2 vCPU 在 pCPU3 上按 `period_us=2000`、每槽 `budget_us=1000` 静态分时；安全 vCPU 永不入表。
+design/architecture-decisions.md:291:- **证据**：`murus-archive/design/m5-tdm-report.md`、`murus-archive/design/platform-trait-freeze.md`、`murus-archive/design/architecture-freeze.md`、`murus-archive/design/phase2-preflight.md`、`tools/test-m5.py`、`.github/workflows/ci.yml`。
+design/architecture-decisions.md:323:  3. 默认配置仍为纯 stub 场景；`m3-console.toml` 显式启用 `console_shell=true` 与 console 配置，`make console` 使用它。CI/回归默认使用 raw stdio，避免 mux 转义污染断言；`make test-console` 覆盖聚焦、暂停、双 VM shell。
+design/architecture-decisions.md:327:- **证据**：`crates/platform-qemu-virt/src/uart.rs`、`crates/hv-core/src/platform.rs`、`crates/hv-core/src/boot.rs`、`crates/platform-qemu-virt/config/m3-console.toml`、`tools/test-console.py`、`make console`/`make test-console`、`murus-archive/design/platform-trait-freeze.md` 1.1.0。
+design/architecture-decisions.md:330:  2. 4-VM 通用基线：console 场景为 `qemu-4vm-console`（`primacy` stub + `service`/`guest1`/`guest2` Linux），所有入口/配置/场景命名以 `scenarios.json` 为单一真值；不再保留 `m3-console.toml`、`make console`、`make test-console`。焦点列表、帮助与状态输出均从配置读取通用 VM 名。
+design/architecture-decisions.md:49:    * **证据命令更新（批次 2）**：原 `EVID-M4-SMMU-WINDOW`、`EVID-M4-SA003-1`、`EVID-M4-SA003-3`、`EVID-M4-S2-STE`、`EVID-M4-PCIE`、`EVID-M4-HOST-DATA` 追溯 ID 全部保留，执行命令统一为 `make test SCENARIO=qemu-4vm-smmu-pcie` 与 `make test SCENARIO=qemu-4vm-smmu-audit-reject`（原 `tools/test-m4.py normal|sa003`、`make test-m4` 为历史命令，不删除）。
+design/m5-tdm-report.md:10:- 配置：`crates/platform-qemu-virt/config/m5.toml`。仪表 1 vCPU@pCPU0、ADAS 1 vCPU@pCPU1、服务 VM 1 vCPU@pCPU2、Android Linux 替代 2 vCPU@pCPU3，共 5 vCPU / 4 pCPU。
+design/m5-tdm-report.md:12:- 测量：以 `m5-measure.toml`（`tdm_measure = true`）运行，EL2 在每次 TDM 切换时读取 `CNTPCT_EL0`，记录当前槽位预算与自上次定时器重装以来的实际 ticks；使用 `tools/test-m5.py tdm` 解析。QEMU 11.1.3，Darwin x86_64（Apple TCG 主机），`-smp 4 -m 2048`。
+design/m5-tdm-report.md:37:- **确定性退出延迟**：`m5.toml` + `test-run` 构建，从串口出现 `[Murus] TEST PASS` 到 QEMU 进程退出实测约 **15 ms**（TTY 轮询粒度 2 ms，单次样本）。
+design/m5-tdm-report.md:39:- **服务 VM 停机故障注入**：由 M3 `make test-m3-sa004` 验证（`virtio write dropped` 与 `guest alive` 日志）；本报告不重复测量其时延。
+design/m5-tdm-report.md:44:make test-m5          # boot + tdm + test-run
+design/m5-tdm-report.md:45:python3 tools/test-m5.py tdm
+design/phase2-preflight.md:72:- [x] Phase 1 的 `m3`/`m4`/`m5` 配置是独立验收夹具：`m5.toml`（4 VM、5 vCPU、TDM）不继承 `m4.toml` 的 SMMU/PCIe host 设备，避免提前固化 Phase 2 真板组合；M4 与 M5 分别由 `qemu-4vm-smmu-pcie`/`qemu-4vm-tdm` 覆盖。
+prompts/distinct-images-2026-12-30/02-会话2-命名前置清理.md:27:     - `tools/check-rename.py` 中校验 `tarball/m3/Image` 的断言（改为新路径并保持检查强度）；**旧文件名 denylist（如 `test-m3.py` 等防回归条目）保留不动**；
+prompts/prompt-phase1.md:145:+ **2026-12-21 Phase 1 收尾补充（用户要求，ADR-015）**：`make console` 必须提供可交互的 Linux VM 串口控制台；平台接口提供字节输入/输出，EL2 对 UART1 做焦点/日志暂停 mux，`m3-console.toml` 启用，测试配置保持 raw stdio。
+prompts/prompt-phase1.md:277:+ 交互 console 已统一为 4-VM 通用基线场景 `qemu-4vm-console`（`primacy` stub + `service`/`guest1`/`guest2` Linux）；旧 `m3-console.toml`/`make console`/`make test-console`/`test-console` 仅作历史记录，当前入口为 `make run/test SCENARIO=qemu-4vm-console`。
+
+## 3b. 命中文件计数（排除 refactor-2026-12-22）
+  audits/phase1-audit.md                       8 行
+  design/aou-assumptions.md                    13 行
+  design/architecture-decisions.md             6 行
+  design/m5-tdm-report.md                      6 行
+  design/phase2-preflight.md                   1 行
+  prompts/distinct-images-2026-12-30/02-会话2-命名前置清理.md 1 行
+  prompts/prompt-phase1.md                     2 行
+
+## 4. refactor-2026-12-22 历史交接包命中（只计数，不逐行）
+  文件数: 3  行数: 58
+
+## 5. 当前文档中带「历史命令」注记的行（对照）
+design/aou-assumptions.md:269:**4-VM 重排复核（批次 2，2026-12-26）**：PCIe 平台坐标（ECAM/MMIO/IO/64-bit MMIO 与设备 RID 0x8/0x10/0x18）不变；`host_vm` 按 VM 名解析为 `service`（index 1/pCPU1），legacy INTx 路由为 SPI 35..38，service DTB 地址 `0x67ffe000`、`descriptor_base=0x65000000`、`uart_base=0x0a001000`/IRQ 33；service DT 仍不含 SMMU 节点/iommu-map。新证据命令为 `make test SCENARIO=qemu-4vm-smmu-pcie`（原 `tools/test-m4.py normal` 为历史记录）。
+design/project-vision.md:139:- 本节保留上述原 ASIL-B 方案与历史记录，不改写原文；当前口径以 ADR-017 为准。
+design/architecture-decisions.md:49:    * **证据命令更新（批次 2）**：原 `EVID-M4-SMMU-WINDOW`、`EVID-M4-SA003-1`、`EVID-M4-SA003-3`、`EVID-M4-S2-STE`、`EVID-M4-PCIE`、`EVID-M4-HOST-DATA` 追溯 ID 全部保留，执行命令统一为 `make test SCENARIO=qemu-4vm-smmu-pcie` 与 `make test SCENARIO=qemu-4vm-smmu-audit-reject`（原 `tools/test-m4.py normal|sa003`、`make test-m4` 为历史命令，不删除）。
+design/architecture-decisions.md:370:| INV-8 | **产品路径一致**：安全 VM 的虚拟化逻辑与 QEMU 验证路径共享同一代码面；QEMU 专用分支不得绕过产品逻辑；QEMU 产品形态须能同时承载全部定义功能（不以“每个功能一个版本/配置”替代） | 代码审查；platform 边界检查；重构契约（2026-12-22 重构交接包，随仓库留档作历史记录，不构成长期规范）§1 第 5 条「最大代码面共享」与「产品形态完整性」；产品形态累积参考场景 `qemu-4vm-full`（同一 4-VM 配置/同一份 hypervisor 同时启用 4-VM/TDM + IPC + virtio + SMMU/PCIe + console；例外：批次 6 的 `qemu-4vm-irq` 使用独立配置 `qemu-4vm-irq.toml` 做中断不变量专项验证，不要求把其设备组合并入 `qemu-4vm-full`） | 已满足（重构契约固化；产品形态完整性由批次 5 的 `qemu-4vm-full` 累积场景验证，单一功能配置仅作定位/回归分解） |
+design/architecture-decisions.md:389:+ **证据**：[`project-vision.md`](project-vision.md)（4-VM 表，2026-12-24 更正）、[`architecture-decisions.md`](architecture-decisions.md)（ADR-004/006/008/009/010 追加说明）、[`architecture-freeze.md`](architecture-freeze.md)（已冻结「SMP 与固定绑定…安全 vCPU 不进入 TDM」）、[`phase2-preflight.md`](phase2-preflight.md)（「Phase 2 前置清单」「ASIL-D 仪表准入不变量」「Phase 1 遗留/已知偏差」）、[`aou-assumptions.md`](aou-assumptions.md)（AOU-027/028/009/017）、重构契约（2026-12-22 重构交接包，历史记录，不构成长期规范）§1 第 5 条/§2.1、ADR-018（2026-12-27 合入；外部安全岛重启命令接口）与批次 7 范围（故障遏制、复位一致性与外部重启接口）。
+design/architecture-decisions.md:429:        * 命名与产物目录：实现代码、目录、脚本、测试、配置、产物目录与镜像标识采用角色或功能语义名，不以里程碑编号（`M3`/`M4`/…/`M9`、`m3` 等）命名；里程碑编号仅作为排期/移交标签出现在文档中。现存 `tarball/m3` 产物目录及跨仓库引用须在实施中统一改为语义名（建议 `tarball/artifacts`，实施时定案），历史记录（`CHANGELOG.md`、`NOTES.md`、ADR 正文、历史证据）不改写。
+design/toolchain-setup.md:36:  Ferrocene 支持列表内，见 subset 文档 §3.4）；softfloat 仅保留给 lab 里已有的实验程序；
+design/toolchain-setup.md:168:1. **softfloat 目标已移除**：根 `rust-toolchain.toml` 的 `targets` 现已只有 `aarch64-unknown-none`，`.cargo/config.toml` 也已删除 `[target.aarch64-unknown-none-softfloat]` 段。理由见 §2 与 `ferrocene-certified-subset.md` §3.4：该变体不在 Ferrocene 认证列表内，且 Phase 0 基线明确用 hard-float；`tools/ferrocene-check.sh` 对 softfloat 产物仍以退出码 4 拒绝。§2 的 `rustup target add` 命令与 §4 的 softfloat 实测因此仅作历史记录。
+audits/phase1-audit.md:19:| 4-VM 重排 SMMU 复核（重构批次 2，2026-12-26） | 完成 | `make test SCENARIO=qemu-4vm-smmu-pcie`、`make test SCENARIO=qemu-4vm-smmu-audit-reject`；`tools/test-smmu.py` 从场景配置推导 service index/入口/far 并断言五步顺序、哈希/ID 快照、PCIe/virtio 与 guest 数据面 | 旧 `test-m4`/`test-m4-sa003` 行保留为历史记录；`service` 现为 index 1/pCPU1，SA-003 拒绝语义与五步不变；QEMU SMMUv3 子集与 Phase 2 真板重枚举要求不变，新命令见 ADR-003/AOU-023..026 的批次 2 追加说明。 |
+audits/phase1-audit.md:20:| 统一 IPC 多端点（重构批次 3，2026-12-26） | 完成 | `make test SCENARIO=qemu-4vm-ipc`、IPC host 单测（多端点 descriptor 编码、pending 合并/清除）；`tools/test-ipc.py` 断言 4 VM 启动、`service` 存活不跑 IPC、6 条通道逐条 send/recv 配对且各出现一次 | 端点表固定于 descriptor `0x100`，容量 `MAX_IPC_CHANNELS`(8)；`HVC #4` 语义、ring 布局与 EL2 不解析 payload 的边界不变；guest2 保持 2 vCPU@TDM；旧单端点 IPC 场景/配置/脚本名仅保留在历史文档与迁移说明中。 |
+audits/phase1-audit.md:25:| CI/文档/遗留项收口（重构批次 5，2026-12-26） | 完成 | `make check`（含 `tools/check-rename.py`、`check-docs-commands.py`）、`make test SCENARIO=qemu-4vm-full`、CI 两逻辑 job 结构校验；`tarball/m3/SHA256SUMS` 生成；文档拆分（README/`doc/README`/`doc/user/*`/CONTRIBUTING/NOTES/CHANGELOG）；ADR-017 合入与 phase2-preflight INV-1..10 登记 | 旧 `m3-end-to-end`/`m4-end-to-end` 与单测试脚本直调已移除；`qemu-4vm-irq` 等批次 6 场景与批次 7 场景不在本批实现；本机仅 QEMU 11.1.3，CI 10.2.1 结果以 CI 日志为准（详见 `docs/murus-refactor/run/05-report.md`）。 |

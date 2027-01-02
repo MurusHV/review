@@ -1,0 +1,46 @@
+# 第十一轮配置 × FP helper 开关矩阵（只读推演）
+# murus 根：/home/nikos/Home/Documents/Hypervisor/murus
+# 规则来源：
+#   fp.rs enabled(): 45..47
+#     45: pub(crate) fn enabled(has_smmu: bool) -> bool {
+#     46: !has_smmu
+#     47: }
+#   boot.rs helper 映射门控: 1352..1356
+#     1352: // pages. The helper executes entirely at EL1; EL2 only ERETs into it
+#     1353: // and never contains FP/SIMD instructions. SMMU/static configs keep
+#     1354: // the direct-FP path because they do not multiplex vCPUs.
+#     1355: if arch::fp::enabled(config.smmu.is_some()) {
+#     1356: push(Stage2Region::new(
+#   boot.rs enter_selected 门控: 1701..1703
+#     1701: let p = unsafe { platform() };
+#     1702: if arch::fp::enabled(p.config().smmu.is_some()) {
+#     1703: let target = (id.index(), vcpu);
+#   config.rs vcpus>1 => TDM: 1263..1269
+#     1263: // with no TDM slots owns its pCPU exclusively.
+#     1264: for (vi, vm) in vms.iter().enumerate() {
+#     1265: let all = (1u32 << vm.vcpus) - 1;
+#     1266: let sched = (scheduled >> (vi as u32 * 4)) & 0xF;
+#     1267: if vm.vcpus > 1 && sched != all {
+#     1268: return Err(err(ErrorCode::TdmBinding, vi));
+#     1269: }
+
+配置                                     VM smmu  fp 多vCPU(vm@pcpu)               TDM@pcpu           冲突
+-----------------------------------------------------------------------------------------------------
+qemu-4vm-console.toml                   4 False True guest2@3                     3                   -
+qemu-4vm-full.toml                      4 True False guest2@3                     3                 YES
+qemu-4vm-ipc.toml                       4 False True guest2@3                     3                   -
+qemu-4vm-irq.toml                       4 False True guest2@3                     3                   -
+qemu-4vm-service-fault-isolation.toml   4 False True guest2@3                     3                   -
+qemu-4vm-single-uart.toml               4 False True guest2@3                     3                   -
+qemu-4vm-smmu-audit-reject.toml         4 True False guest2@3                     3                 YES
+qemu-4vm-smmu-pcie.toml                 4 True False guest2@3                     3                 YES
+qemu-4vm-tdm-budget.toml                4 False True guest2@3                     3                   -
+qemu-4vm-tdm.toml                       4 False True guest2@3                     3                   -
+qemu-4vm-virtio.toml                    4 False True guest2@3                     3                   -
+qemu-4vm.toml                           4 False True -                            -                   -
+
+## 相交判定（fp 禁用且存在 TDM 分时的多 vCPU）
+  冲突: qemu-4vm-full.toml  多vCPU=[('guest2', 2, 3)]  TDM pcpu=[3]
+  冲突: qemu-4vm-smmu-audit-reject.toml  多vCPU=[('guest2', 2, 3)]  TDM pcpu=[3]
+  冲突: qemu-4vm-smmu-pcie.toml  多vCPU=[('guest2', 2, 3)]  TDM pcpu=[3]
+  合计冲突配置数: 3
